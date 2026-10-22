@@ -1,0 +1,363 @@
+import threading
+import time
+import os
+import sys
+import logging
+from typing import Callable, Optional, Dict, Any
+
+logger = logging.getLogger("alertamesh.radio")
+logging.basicConfig(level=logging.INFO)
+
+class RadioManager:
+    def __init__(self, port: Optional[str] = None, on_packet_callback: Optional[Callable[[Dict[str, Any]], None]] = None):
+        self.port = port or os.environ.get("ALERTAMESH_SERIAL_PORT", "/dev/ttyACM0")
+        self.on_packet_callback = on_packet_callback
+        self.interface = None
+        self.running = False
+        self.thread: Optional[threading.Thread] = None
+        self.is_connected = False
+        self.my_node_num = 0
+        self.my_node_id = ""
+
+    def start(self):
+        self.running = True
+        self.thread = threading.Thread(target=self._connection_loop, daemon=True)
+        self.thread.start()
+
+    def stop(self):
+        self.running = False
+        if self.interface:
+            try:
+                self.interface.close()
+            except Exception:
+                pass
+            self.interface = None
+        self.is_connected = False
+
+    def _connection_loop(self):
+        while self.running:
+            if not self.is_connected:
+                try:
+                    self._connect_radio()
+                except Exception as e:
+                    logger.warning(f"Error conectando a radio en {self.port}: {e}. Reintentando en 5s...")
+                    self.is_connected = False
+                    if self.interface:
+                        try:
+                            self.interface.close()
+                        except Exception:
+                            pass
+                        self.interface = None
+            time.sleep(5)
+
+    def _connect_radio(self):
+        if not os.path.exists(self.port):
+            # Buscar alternativas si /dev/ttyACM0 no está
+            candidates = ["/dev/ttyACM0", "/dev/ttyACM1", "/dev/ttyUSB0", "/dev/ttyUSB1"]
+            found = None
+            for c in candidates:
+                if os.path.exists(c):
+                    found = c
+                    break
+            if found:
+                logger.info(f"Puerto {self.port} no encontrado, usando {found}")
+                self.port = found
+            else:
+                logger.debug(f"Ningún puerto serie LoRa encontrado ({candidates}).")
+                return
+
+        logger.info(f"Conectando a interfaz Meshtastic Serial en {self.port}...")
+        try:
+            import meshtastic
+            import meshtastic.serial_interface
+            from pubsub import pub
+
+            # Desconectar si había algo previo
+            if self.interface:
+                try:
+                    self.interface.close()
+                except Exception:
+                    pass
+
+            self.interface = meshtastic.serial_interface.SerialInterface(devPath=self.port)
+            self.is_connected = True
+            
+            # Obtener datos del nodo local
+            if hasattr(self.interface, "myInfo") and self.interface.myInfo:
+                self.my_node_num = getattr(self.interface.myInfo, "my_node_num", 0)
+                self.my_node_id = f"!{self.my_node_num:08x}"
+                logger.info(f"Radio Madre conectada exitosamente: ID={self.my_node_id} (Num={self.my_node_num})")
+
+            # Suscribir a eventos
+            pub.subscribe(self._on_meshtastic_receive, "meshtastic.receive")
+            logger.info("Suscrito a eventos meshtastic.receive")
+
+            # Publicar nodos existentes que la radio ya conoce
+            if hasattr(self.interface, "nodes") and self.interface.nodes:
+                for n_num, n_data in list(self.interface.nodes.items()):
+                    try:
+                        self._handle_node_dict(n_num, n_data)
+                    except Exception as ex:
+                        logger.debug(f"Error parseando nodo inicial {n_num}: {ex}")
+
+        except Exception as e:
+            if self.interface:
+                try:
+                    self.interface.close()
+                except Exception:
+                    pass
+            self.is_connected = False
+            self.interface = None
+            raise e
+
+    def _on_meshtastic_receive(self, packet, interface):
+        try:
+            self._process_packet(packet)
+        except Exception as e:
+            logger.error(f"Error procesando paquete entrante: {e}", exc_info=True)
+
+    def _process_packet(self, packet: Dict[str, Any]):
+        from . import database
+
+        from_raw = packet.get("from", 0)
+        try:
+            from_num = int(from_raw)
+        except Exception:
+            from_num = 0
+
+        to_raw = packet.get("to", 0xFFFFFFFF)
+        try:
+            to_num = int(to_raw)
+        except Exception:
+            to_num = 0xFFFFFFFF
+
+        from_id = packet.get("fromId", f"!{from_num:08x}" if from_num else "!desconocido")
+        packet_id = packet.get("id", None)
+        rx_snr = packet.get("rxSnr")
+        rx_rssi = packet.get("rxRssi")
+        hop_limit = packet.get("hopLimit", 3)
+
+        decoded = packet.get("decoded", {})
+        portnum = decoded.get("portnum")
+        
+        # 1. Telemetría y nodo
+        node_name = from_id
+        if self.interface and hasattr(self.interface, "nodes") and from_num in self.interface.nodes:
+            user = self.interface.nodes[from_num].get("user", {})
+            node_name = user.get("longName") or user.get("shortName") or from_id
+
+        # 2. Mensajes de texto
+        if portnum == "TEXT_MESSAGE_APP" or portnum == 1:
+            text = decoded.get("text", "")
+            is_sos = any(k in text.lower() for k in ["sos", "emergencia", "auxilio", "ayuda", "peligro"])
+            
+            logger.info(f"💬 Mensaje de [{node_name}]: {text}")
+            msg_id = database.save_message(
+                from_num=from_num,
+                to_num=to_num,
+                sender_name=node_name,
+                text=text,
+                packet_id=packet_id,
+                is_emergency=is_sos,
+                hop_limit=hop_limit,
+                rx_snr=rx_snr,
+                rx_rssi=rx_rssi
+            )
+
+            # Notificar al callback
+            if self.on_packet_callback:
+                self.on_packet_callback({
+                    "type": "message",
+                    "data": {
+                        "id": msg_id,
+                        "from_num": from_num,
+                        "to_num": to_num,
+                        "from_id": from_id,
+                        "sender_name": node_name,
+                        "text": text,
+                        "timestamp": int(time.time()),
+                        "is_emergency": is_sos,
+                        "rx_snr": rx_snr,
+                        "rx_rssi": rx_rssi
+                    }
+                })
+
+        # 3. Posición GPS
+        elif portnum == "POSITION_APP" or portnum == 3 or portnum == 256: # 256 es PRIVATE_APP anti-fuzzing
+            pos = decoded.get("position", {})
+            lat = pos.get("latitude")
+            lon = pos.get("longitude")
+            alt = pos.get("altitude")
+
+            if lat is not None and lon is not None:
+                logger.info(f"📍 Posición GPS de [{node_name}]: Lat={lat:.6f}, Lon={lon:.6f}, Alt={alt}m")
+                database.upsert_node(
+                    node_num=from_num,
+                    node_id=from_id,
+                    long_name=node_name,
+                    latitude=lat,
+                    longitude=lon,
+                    altitude=alt,
+                    snr=rx_snr,
+                    rssi=rx_rssi
+                )
+
+                if self.on_packet_callback:
+                    self.on_packet_callback({
+                        "type": "node_update",
+                        "data": {
+                            "node_num": from_num,
+                            "node_id": from_id,
+                            "long_name": node_name,
+                            "latitude": lat,
+                            "longitude": lon,
+                            "altitude": alt,
+                            "snr": rx_snr,
+                            "rssi": rx_rssi,
+                            "last_heard": int(time.time()),
+                            "is_online": True
+                        }
+                    })
+
+        # 4. Telemetría (Batería, voltaje)
+        elif portnum == "TELEMETRY_APP" or portnum == 67:
+            telemetry = decoded.get("telemetry", {})
+            device_metrics = telemetry.get("deviceMetrics", {})
+            battery = device_metrics.get("batteryLevel")
+            voltage = device_metrics.get("voltage")
+
+            if battery is not None or voltage is not None:
+                logger.info(f"🔋 Telemetría de [{node_name}]: Bat={battery}%, Volt={voltage}V")
+                database.upsert_node(
+                    node_num=from_num,
+                    node_id=from_id,
+                    long_name=node_name,
+                    battery_level=battery,
+                    voltage=voltage,
+                    snr=rx_snr,
+                    rssi=rx_rssi
+                )
+
+                if self.on_packet_callback:
+                    self.on_packet_callback({
+                        "type": "node_update",
+                        "data": {
+                            "node_num": from_num,
+                            "node_id": from_id,
+                            "long_name": node_name,
+                            "battery_level": battery,
+                            "voltage": voltage,
+                            "snr": rx_snr,
+                            "rssi": rx_rssi,
+                            "last_heard": int(time.time()),
+                            "is_online": True
+                        }
+                    })
+
+        # 5. Información del nodo (NodeInfo)
+        elif portnum == "NODEINFO_APP" or portnum == 4:
+            user = decoded.get("user", {})
+            long_name = user.get("longName")
+            short_name = user.get("shortName")
+            hw_model = user.get("hwModel")
+
+            logger.info(f"👤 NodeInfo de [{from_id}]: {long_name} ({short_name}) [{hw_model}]")
+            database.upsert_node(
+                node_num=from_num,
+                node_id=from_id,
+                long_name=long_name,
+                short_name=short_name,
+                hw_model=str(hw_model) if hw_model else None,
+                snr=rx_snr,
+                rssi=rx_rssi
+            )
+
+            if self.on_packet_callback:
+                self.on_packet_callback({
+                    "type": "node_update",
+                    "data": {
+                        "node_num": from_num,
+                        "node_id": from_id,
+                        "long_name": long_name,
+                        "short_name": short_name,
+                        "hw_model": str(hw_model) if hw_model else None,
+                        "last_heard": int(time.time()),
+                        "is_online": True
+                    }
+                })
+
+    def _handle_node_dict(self, n_key: Any, n_data: Dict[str, Any]):
+        from . import database
+        user = n_data.get("user", {})
+        pos = n_data.get("position", {})
+        metrics = n_data.get("deviceMetrics", {})
+        
+        # Extraer num entero de forma robusta
+        num_raw = n_data.get("num")
+        if num_raw is None:
+            if isinstance(n_key, int):
+                num_raw = n_key
+            elif isinstance(n_key, str) and n_key.startswith("!"):
+                try:
+                    num_raw = int(n_key[1:], 16)
+                except Exception:
+                    num_raw = 0
+            else:
+                try:
+                    num_raw = int(n_key)
+                except Exception:
+                    num_raw = 0
+        
+        try:
+            node_num = int(num_raw)
+        except Exception:
+            node_num = 0
+
+        node_id = user.get("id") or (f"!{node_num:08x}" if node_num else str(n_key))
+        long_name = user.get("longName")
+        short_name = user.get("shortName")
+        hw_model = user.get("hwModel")
+        
+        lat = pos.get("latitude")
+        lon = pos.get("longitude")
+        alt = pos.get("altitude")
+
+        battery = metrics.get("batteryLevel")
+        voltage = metrics.get("voltage")
+        snr = n_data.get("snr")
+
+        database.upsert_node(
+            node_num=node_num,
+            node_id=node_id,
+            long_name=long_name,
+            short_name=short_name,
+            hw_model=str(hw_model) if hw_model else None,
+            latitude=lat,
+            longitude=lon,
+            altitude=alt,
+            battery_level=battery,
+            voltage=voltage,
+            snr=snr
+        )
+
+    def send_text(self, text: str, destination_id: Optional[str] = None) -> bool:
+        if not self.is_connected or not self.interface:
+            logger.warning("No se puede enviar mensaje: Radio no conectada.")
+            return False
+
+        try:
+            dest = destination_id if destination_id else "^all"
+            logger.info(f"🚀 Transmitiendo mensaje LoRa a '{dest}': {text}")
+            self.interface.sendText(text, destinationId=dest, wantAck=True)
+            return True
+        except Exception as e:
+            logger.error(f"Error enviando mensaje LoRa: {e}")
+            return False
+
+    def get_status(self) -> Dict[str, Any]:
+        return {
+            "is_connected": self.is_connected,
+            "port": self.port,
+            "my_node_num": self.my_node_num,
+            "my_node_id": self.my_node_id,
+        }
