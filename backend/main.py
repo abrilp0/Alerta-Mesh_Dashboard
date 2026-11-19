@@ -85,6 +85,19 @@ def shutdown_event():
 class SendMessageRequest(BaseModel):
     text: str
     destination_id: Optional[str] = None # e.g. "^all" o "!eee91234"
+    channel_index: Optional[int] = 0
+
+def resolve_target_num(destination_id: Optional[str]) -> int:
+    if not destination_id or destination_id in ("*", "^all"):
+        return 0xFFFFFFFF
+    clean_id = destination_id.lstrip("!")
+    try:
+        return int(clean_id, 16)
+    except Exception:
+        try:
+            return int(destination_id)
+        except Exception:
+            return 0xFFFFFFFF
 
 # Endpoints de Detección de Conectividad (Evita que Android/iOS rechacen el Wi-Fi)
 @app.get("/generate_204")
@@ -142,12 +155,17 @@ async def send_message(req: SendMessageRequest):
     if not req.text.strip():
         raise HTTPException(status_code=400, detail="El mensaje no puede estar vacío")
     
-    ok = radio.send_text(req.text, req.destination_id)
-    
+    channel_idx = req.channel_index if req.channel_index is not None else 0
+    ok = radio.send_text(req.text, req.destination_id, channel_index=channel_idx)
+    if not ok:
+        raise HTTPException(status_code=503, detail="Radio LoRa no conectada o error en transmisión")
+
+    target_num = resolve_target_num(req.destination_id)
+
     # Guardar en base de datos local como enviado desde la Base Madre
     msg_id = database.save_message(
         from_num=radio.my_node_num or 0,
-        to_num=0xFFFFFFFF,
+        to_num=target_num,
         sender_name="Puesto de Mando (Base)",
         text=req.text,
         is_emergency=False
@@ -159,7 +177,7 @@ async def send_message(req: SendMessageRequest):
         "data": {
             "id": msg_id,
             "from_num": radio.my_node_num,
-            "to_num": 0xFFFFFFFF,
+            "to_num": target_num,
             "from_id": radio.my_node_id,
             "sender_name": "Puesto de Mando (Base)",
             "text": req.text,
@@ -169,7 +187,7 @@ async def send_message(req: SendMessageRequest):
         }
     })
 
-    return {"status": "ok" if ok else "queued", "transmitted_lora": ok}
+    return {"status": "ok", "transmitted_lora": True, "id": msg_id}
 
 @app.get("/api/alerts")
 async def get_alerts():
@@ -200,28 +218,33 @@ async def handle_tile_fetch(layer: str, z: int, x: int, y: int):
     if os.path.exists(tile_png):
         return FileResponse(tile_png, media_type="image/png")
 
-    # Si hay conexión a internet, descargar desde ESRI ArcGIS REST
-    try:
-        os.makedirs(os.path.join(TILES_CACHE_DIR, folder, str(z), str(x)), exist_ok=True)
-        if is_sat:
-            url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-        else:
-            url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+    # Si hay conexión a internet, descargar desde ESRI ArcGIS REST de forma no bloqueante
+    def _download_tile():
+        try:
+            os.makedirs(os.path.join(TILES_CACHE_DIR, folder, str(z), str(x)), exist_ok=True)
+            if is_sat:
+                url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            else:
+                url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
 
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
-        }
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=3.0) as response:
-            if response.status == 200:
-                content = response.read()
-                # Verificar integridad del tile JPEG
-                if len(content) > 500 and not content.startswith(b"<!DOCTYPE"):
-                    with open(tile_jpg, "wb") as f:
-                        f.write(content)
-                    return Response(content=content, media_type="image/jpeg")
-    except Exception:
-        pass
+            headers = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            }
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=1.5) as response:
+                if response.status == 200:
+                    content = response.read()
+                    if len(content) > 500 and not content.startswith(b"<!DOCTYPE"):
+                        with open(tile_jpg, "wb") as f:
+                            f.write(content)
+                        return content
+        except Exception:
+            return None
+        return None
+
+    remote_content = await asyncio.to_thread(_download_tile)
+    if remote_content:
+        return Response(content=remote_content, media_type="image/jpeg")
 
     # Fallback Táctico 100% Offline (Cuadrícula militar SVG con coordenadas)
     svg_grid = f"""<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
@@ -272,14 +295,30 @@ async def websocket_endpoint(websocket: WebSocket):
             try:
                 cmd = json.loads(data)
                 action = cmd.get("action")
-                if action == "send_message":
+                if action == "ping":
+                    await websocket.send_text(json.dumps({"type": "pong", "timestamp": int(time.time())}))
+                    continue
+                elif action == "send_message":
                     text = cmd.get("text", "")
                     dest = cmd.get("to", None)
+                    channel_idx = cmd.get("channel_index", 0)
                     if text.strip():
-                        ok = radio.send_text(text, dest)
+                        ok = radio.send_text(text, dest, channel_index=channel_idx)
+                        if not ok:
+                            await websocket.send_text(json.dumps({
+                                "type": "error",
+                                "data": {
+                                    "message": "Fallo al transmitir: Radio LoRa desconectada o error de interfaz",
+                                    "action": "send_message",
+                                    "text": text
+                                }
+                            }))
+                            continue
+
+                        target_num = resolve_target_num(dest)
                         msg_id = database.save_message(
                             from_num=radio.my_node_num or 0,
-                            to_num=0xFFFFFFFF,
+                            to_num=target_num,
                             sender_name="Puesto de Mando (Base)",
                             text=text,
                             is_emergency=False
@@ -289,7 +328,7 @@ async def websocket_endpoint(websocket: WebSocket):
                             "data": {
                                 "id": msg_id,
                                 "from_num": radio.my_node_num,
-                                "to_num": 0xFFFFFFFF,
+                                "to_num": target_num,
                                 "from_id": radio.my_node_id,
                                 "sender_name": "Puesto de Mando (Base)",
                                 "text": text,

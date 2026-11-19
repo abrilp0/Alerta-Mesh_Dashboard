@@ -29,6 +29,14 @@ echo "4. Instalando dependencias de Python..."
 "${APP_DIR}/venv/bin/pip" install --upgrade pip
 "${APP_DIR}/venv/bin/pip" install -r "${APP_DIR}/backend/requirements.txt"
 
+echo "4b. Configurando permisos seriales (dialout) y liberando puerto LoRa..."
+sudo usermod -a -G dialout pc || true
+if systemctl is-active --quiet ModemManager 2>/dev/null; then
+    echo "Desactivando ModemManager para evitar bloqueo de puerto /dev/ttyACM0..."
+    sudo systemctl stop ModemManager || true
+    sudo systemctl disable ModemManager || true
+fi
+
 echo "5. Configurando Punto de Acceso Wi-Fi Autónomo (AlertaMesh-BaseCentral)..."
 sudo bash "${SRC_DIR}/scripts/setup_hotspot.sh"
 

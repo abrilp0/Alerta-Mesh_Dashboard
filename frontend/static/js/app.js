@@ -401,24 +401,11 @@
   }
 
   function setupComposer() {
-    var form = $('#composer'), input = $('#radio-input'), sel = $('#radio-target');
+    var form = $('#composer'), input = $('#radio-input');
 
     input.addEventListener('input', updateCounter);
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }
-    });
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var text = input.value.trim();
-      if (!text) { input.focus(); return; }
-      var targetId = sel.value;
-      var target = nodes.filter(function (n) { return n.id === targetId; })[0];
-      var priv = !!target;
-      var id = addMessage({ kind: 'base', from: 'BASE C2', to: priv ? target.call : 'BROADCAST', time: nowLocal(), text: text, status: 'tx' });
-      input.value = ''; updateCounter();
-      // Simulación de confirmación (reemplazar por el estado real de la radio)
-      setTimeout(function () { setStatus(id, priv ? 'ack' : 'sent'); }, 1100);
     });
 
     $$('.quick__btn').forEach(function (b) {
@@ -537,6 +524,28 @@
   window.AlertaMeshUI = {
     /** Reemplaza la lista de nodos. Cada nodo: {id, call, name, status, batt, volt, sig, lat, lon, seen} */
     setNodes: function (list) { nodes = list || []; renderAll(); },
+    /** Actualiza o inserta un nodo individual en memoria sin reconstruir todo el estado */
+    upsertNode: function (updated) {
+      if (!updated || !updated.id) return;
+      var found = false;
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].id === updated.id) {
+          for (var k in updated) {
+            if (updated[k] !== undefined && updated[k] !== null) {
+              nodes[i][k] = updated[k];
+            }
+          }
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        nodes.push(updated);
+      }
+      renderFleet();
+      renderTargets();
+    },
+    getNodes: function () { return nodes; },
     /** Agrega un mensaje: {kind:'base'|'rescuer'|'sos'|'system', from, to, time, text, status} */
     addMessage: addMessage,
     showSOS: function (nodeId, text) {
@@ -705,6 +714,58 @@
   }
 
   // 2. Conectar WebSocket con el Backend Python / WisBlock LoRa
+  var pingInterval = null;
+
+  function updateRadioStatusUI(radioInfo) {
+    var stateEl = document.querySelector('.radio-chip__state');
+    var dot = document.querySelector('.radio-chip .live-dot');
+    if (!stateEl || !dot) return;
+
+    if (radioInfo && radioInfo.is_connected) {
+      stateEl.textContent = 'BASE ACTIVA';
+      dot.style.background = 'var(--green, #10b981)';
+      dot.classList.remove('is-error');
+    } else {
+      stateEl.textContent = 'RADIO DESCONECTADA';
+      dot.style.background = 'var(--red, #ef4444)';
+      dot.classList.add('is-error');
+    }
+  }
+
+  function resyncFullState() {
+    fetch('/api/messages?limit=50')
+      .then(function (r) { return r.json(); })
+      .then(function (msgs) {
+        if (!msgs || !msgs.length) return;
+        var chatBox = document.getElementById('chat');
+        if (chatBox) chatBox.innerHTML = '';
+        msgs.forEach(function (m) {
+          var mappedMsg = transformBackendMessage(m);
+          if (window.AlertaMeshUI && window.AlertaMeshUI.addMessage) {
+            window.AlertaMeshUI.addMessage(mappedMsg);
+          }
+        });
+      }).catch(function () {});
+
+    fetch('/api/nodes')
+      .then(function (r) { return r.json(); })
+      .then(function (all) {
+        if (!all) return;
+        var mapped = all.map(transformBackendNode);
+        if (window.AlertaMeshUI && window.AlertaMeshUI.setNodes) {
+          window.AlertaMeshUI.setNodes(mapped);
+        }
+        updateLeafletMarkers(mapped);
+        updateMetricsUI(mapped);
+      }).catch(function () {});
+
+    fetch('/api/status')
+      .then(function (r) { return r.json(); })
+      .then(function (st) {
+        if (st && st.radio) updateRadioStatusUI(st.radio);
+      }).catch(function () {});
+  }
+
   function connectLiveWS() {
     var proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     var wsUrl = proto + '//' + window.location.host + '/ws';
@@ -712,18 +773,24 @@
 
     ws.onopen = function () {
       console.log('[AlertaMesh C2] WebSocket conectado a la base central.');
-      var stateEl = document.querySelector('.radio-chip__state');
-      if (stateEl) stateEl.textContent = 'BASE ACTIVA';
-      var dot = document.querySelector('.radio-chip .live-dot');
-      if (dot) dot.style.background = 'var(--green)';
+      clearInterval(pingInterval);
+      pingInterval = setInterval(function () {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ action: 'ping' }));
+        }
+      }, 15000);
+
+      // Resincronizar estado completo automáticamente (sin requerir F5)
+      resyncFullState();
     };
 
     ws.onclose = function () {
+      clearInterval(pingInterval);
       console.warn('[AlertaMesh C2] WebSocket desconectado. Reintentando...');
       var stateEl = document.querySelector('.radio-chip__state');
       if (stateEl) stateEl.textContent = 'RECONECTANDO';
       var dot = document.querySelector('.radio-chip .live-dot');
-      if (dot) dot.style.background = 'var(--amber)';
+      if (dot) dot.style.background = 'var(--amber, #f59e0b)';
       setTimeout(connectLiveWS, 3000);
     };
 
@@ -740,6 +807,9 @@
   function handleLiveEvent(evt) {
     if (evt.type === 'init') {
       var data = evt.data;
+      if (data.radio) {
+        updateRadioStatusUI(data.radio);
+      }
       if (data.nodes) {
         var mappedNodes = data.nodes.map(transformBackendNode);
         if (window.AlertaMeshUI && window.AlertaMeshUI.setNodes) {
@@ -765,17 +835,18 @@
           window.AlertaMeshUI.showSOS(firstAlert.from_id || '!sos', firstAlert.message);
         }
       }
+    } else if (evt.type === 'radio_status') {
+      if (evt.data) updateRadioStatusUI(evt.data);
     } else if (evt.type === 'node_update') {
-      fetch('/api/nodes')
-        .then(function (r) { return r.json(); })
-        .then(function (all) {
-          var mapped = all.map(transformBackendNode);
-          if (window.AlertaMeshUI && window.AlertaMeshUI.setNodes) {
-            window.AlertaMeshUI.setNodes(mapped);
-          }
-          updateLeafletMarkers(mapped);
-          updateMetricsUI(mapped);
-        });
+      // Actualización en caliente en memoria sin sobrecargar peticiones HTTP
+      var mappedNode = transformBackendNode(evt.data);
+      if (window.AlertaMeshUI && window.AlertaMeshUI.upsertNode) {
+        window.AlertaMeshUI.upsertNode(mappedNode);
+      }
+      updateLeafletMarkers([mappedNode]);
+      if (window.AlertaMeshUI && window.AlertaMeshUI.getNodes) {
+        updateMetricsUI(window.AlertaMeshUI.getNodes());
+      }
     } else if (evt.type === 'message') {
       var msgObj = transformBackendMessage(evt.data);
       if (window.AlertaMeshUI && window.AlertaMeshUI.addMessage) {
@@ -794,6 +865,12 @@
       if (window.AlertaMeshUI && window.AlertaMeshUI.hideSOS) {
         window.AlertaMeshUI.hideSOS();
       }
+    } else if (evt.type === 'error') {
+      if (window.AlertaMeshUI && window.AlertaMeshUI.toast) {
+        window.AlertaMeshUI.toast(evt.data && evt.data.message ? evt.data.message : 'Error en transmisión');
+      }
+    } else if (evt.type === 'pong') {
+      // Heartbeat verificado
     }
   }
 
@@ -865,10 +942,16 @@
     if (!form || !input) return;
 
     form.addEventListener('submit', function (e) {
+      e.preventDefault();
       var text = input.value.trim();
-      if (!text) return;
+      if (!text) { input.focus(); return; }
       var targetId = sel ? sel.value : '*';
       var dest = (targetId === '*' ? null : targetId);
+
+      // Limpiar input y reiniciar contador
+      input.value = '';
+      var counterEl = document.getElementById('char-count');
+      if (counterEl) counterEl.textContent = '0/200';
 
       // Transmitir vía WebSocket
       if (ws && ws.readyState === WebSocket.OPEN) {
@@ -883,12 +966,24 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: text, destination_id: dest })
+        }).then(function (res) {
+          if (!res.ok) {
+            return res.json().then(function (err) {
+              if (window.AlertaMeshUI && window.AlertaMeshUI.toast) {
+                window.AlertaMeshUI.toast('Error: ' + (err.detail || 'Fallo de transmisión LoRa'));
+              }
+            });
+          }
+        }).catch(function () {
+          if (window.AlertaMeshUI && window.AlertaMeshUI.toast) {
+            window.AlertaMeshUI.toast('Error de red al transmitir');
+          }
         });
       }
 
       // Vibración háptica en móvil
       if (navigator.vibrate) navigator.vibrate(20);
-    }, true);
+    });
   }
 
   // Silenciar alerta en el servidor

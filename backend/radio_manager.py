@@ -37,6 +37,7 @@ class RadioManager:
     def _connection_loop(self):
         while self.running:
             if not self.is_connected:
+                was_connected = self.is_connected
                 try:
                     self._connect_radio()
                 except Exception as e:
@@ -48,6 +49,14 @@ class RadioManager:
                         except Exception:
                             pass
                         self.interface = None
+                    if was_connected and self.on_packet_callback:
+                        try:
+                            self.on_packet_callback({
+                                "type": "radio_status",
+                                "data": self.get_status()
+                            })
+                        except Exception:
+                            pass
             time.sleep(5)
 
     def _connect_radio(self):
@@ -89,8 +98,21 @@ class RadioManager:
                 logger.info(f"Radio Madre conectada exitosamente: ID={self.my_node_id} (Num={self.my_node_num})")
 
             # Suscribir a eventos
-            pub.subscribe(self._on_meshtastic_receive, "meshtastic.receive")
-            logger.info("Suscrito a eventos meshtastic.receive")
+            try:
+                pub.subscribe(self._on_meshtastic_receive, "meshtastic.receive")
+                logger.info("Suscrito a eventos meshtastic.receive")
+            except Exception as e:
+                logger.debug(f"Aviso al suscribir evento: {e}")
+
+            # Notificar estado de radio en vivo
+            if self.on_packet_callback:
+                try:
+                    self.on_packet_callback({
+                        "type": "radio_status",
+                        "data": self.get_status()
+                    })
+                except Exception:
+                    pass
 
             # Publicar nodos existentes que la radio ya conoce
             if hasattr(self.interface, "nodes") and self.interface.nodes:
@@ -140,6 +162,9 @@ class RadioManager:
         decoded = packet.get("decoded", {})
         portnum = decoded.get("portnum")
         
+        if not decoded and "encrypted" in packet:
+            logger.warning(f"⚠️ Paquete recibido de [{from_id}], pero no se pudo descifrar (verifique canal y clave AES-256).")
+
         # 1. Telemetría y nodo
         node_name = from_id
         if self.interface and hasattr(self.interface, "nodes") and from_num in self.interface.nodes:
@@ -148,7 +173,14 @@ class RadioManager:
 
         # 2. Mensajes de texto
         if portnum == "TEXT_MESSAGE_APP" or portnum == 1:
-            text = decoded.get("text", "")
+            text = decoded.get("text")
+            if not text and "payload" in decoded:
+                raw_payload = decoded.get("payload")
+                if isinstance(raw_payload, bytes):
+                    text = raw_payload.decode("utf-8", errors="replace")
+                elif isinstance(raw_payload, str):
+                    text = raw_payload
+            text = text or ""
             is_sos = any(k in text.lower() for k in ["sos", "emergencia", "auxilio", "ayuda", "peligro"])
             
             logger.info(f"💬 Mensaje de [{node_name}]: {text}")
@@ -340,18 +372,19 @@ class RadioManager:
             snr=snr
         )
 
-    def send_text(self, text: str, destination_id: Optional[str] = None) -> bool:
+    def send_text(self, text: str, destination_id: Optional[str] = None, channel_index: int = 0) -> bool:
         if not self.is_connected or not self.interface:
             logger.warning("No se puede enviar mensaje: Radio no conectada.")
             return False
 
         try:
-            dest = destination_id if destination_id else "^all"
-            logger.info(f"🚀 Transmitiendo mensaje LoRa a '{dest}': {text}")
-            self.interface.sendText(text, destinationId=dest, wantAck=True)
+            dest = destination_id if (destination_id and destination_id != "*") else "^all"
+            want_ack = True if dest != "^all" else False
+            logger.info(f"🚀 Transmitiendo mensaje LoRa a '{dest}' (canal {channel_index}): {text}")
+            self.interface.sendText(text, destinationId=dest, wantAck=want_ack, channelIndex=channel_index)
             return True
         except Exception as e:
-            logger.error(f"Error enviando mensaje LoRa: {e}")
+            logger.error(f"Error enviando mensaje LoRa: {e}", exc_info=True)
             return False
 
     def get_status(self) -> Dict[str, Any]:
