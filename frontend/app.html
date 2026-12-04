@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Alerta Mesh — Descarga la app</title>
+  <link rel="icon" href="/static/images/logo.jpeg">
+  <script src="/static/js/theme.js"></script>
+  <link rel="stylesheet" href="/static/css/app.css?v=3">
+  <link rel="stylesheet" href="/static/css/download.css">
+</head>
+<body>
+  <main class="dl">
+    <header class="dl__head">
+      <svg width="36" height="36" viewBox="0 0 40 40" role="img" aria-label="Alerta Mesh">
+        <path class="logo-a" d="M6 31 17 9c1.6-3 4.4-3 6 0l11 22"/>
+        <path class="logo-net" d="M7 31c5-5 8-9 12-12 4 3 8 7 13 12"/>
+        <circle class="logo-node" cx="7" cy="31" r="3"/><circle class="logo-node" cx="19" cy="19" r="3"/><circle class="logo-dot" cx="32" cy="31" r="3"/>
+      </svg>
+      <div><div class="brand__name">Alerta Mesh</div><div class="muted small">Red comunitaria de emergencia</div></div>
+      <button type="button" class="btn dl__theme" id="theme">Cambiar tema</button>
+    </header>
+
+    <section class="stack">
+      <h1>Pide ayuda aunque no haya señal</h1>
+      <p>Con la app te conectas al Wi-Fi de un Punto de Encuentro y tu mensaje llega directo a Bomberos o Carabineros, sin internet.</p>
+      <a class="btn btn--primary dl__main" id="apk" href="/descarga/apk">Descargar para Android</a>
+      <div class="mono muted small center" id="apk-info">Consultando archivo…</div>
+      <div class="dl__ok" id="started" role="status" hidden><b>Descarga iniciada.</b> Cuando termine, ábrela desde la notificación o la carpeta Descargas y sigue los pasos de abajo.</div>
+      <div class="dl__box">Si estás conectado al Wi-Fi de la central o de un Punto de Encuentro, la descarga no usa datos ni necesita internet.</div>
+      <a class="center" id="zip" href="/descarga/zip" hidden>¿Tu teléfono no deja descargar el APK? Descarga la versión ZIP</a>
+    </section>
+
+    <section class="stack">
+      <h2>Cómo instalarla</h2>
+      <ol class="dl__steps">
+        <li><span class="mono">1</span><div><b>Descarga el APK</b><p>Toca “Descargar para Android”. Se guarda en la carpeta Descargas.</p></div></li>
+        <li><span class="mono">2</span><div><b>Permite la instalación</b><p>Abre el archivo. Si Android lo pide, entra a Configuración y activa “Permitir de esta fuente”.</p></div></li>
+        <li><span class="mono">3</span><div><b>Abre Alerta Mesh</b><p>Escribe tu nombre y listo.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="dl__box dl__share" id="share">
+      <img id="qr" src="/api/app-qr.svg" alt="Código QR con el enlace a esta página" width="132" height="132">
+      <div><h2>Compártela</h2><p class="muted">Muestra este código a quien esté a tu lado y conectado al mismo Wi-Fi. Lo escanea con la cámara y llega a esta página.</p></div>
+    </section>
+
+    <section class="dl__box">
+      <b>Si tienes señal, llama:</b>
+      <div class="row">
+        <a href="tel:131"><span class="mono">131</span> Ambulancia</a>
+        <a href="tel:132"><span class="mono">132</span> Bomberos</a>
+        <a href="tel:133"><span class="mono">133</span> Carabineros</a>
+      </div>
+    </section>
+
+    <footer class="stack">
+      <div class="university">
+        <img src="/static/images/logo-ua.jpg" alt="Universidad Autónoma de Chile">
+        <span>Proyecto desarrollado en la Universidad Autónoma de Chile</span>
+      </div>
+      <div class="mono muted small break" id="sha" hidden></div>
+    </footer>
+  </main>
+  <script src="/static/js/download.js"></script>
+</body>
+</html>

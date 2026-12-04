@@ -18,6 +18,10 @@ sudo mkdir -p "${APP_DIR}/frontend/static/images"
 echo "2. Copiando archivos de la aplicación..."
 sudo cp -r "${SRC_DIR}/backend/"* "${APP_DIR}/backend/"
 sudo cp -r "${SRC_DIR}/frontend/"* "${APP_DIR}/frontend/"
+sudo mkdir -p "${APP_DIR}/data/app"
+if ls "${SRC_DIR}/data/app/"* >/dev/null 2>&1; then
+    sudo cp "${SRC_DIR}/data/app/"* "${APP_DIR}/data/app/"
+fi
 sudo chown -R pc:pc "${APP_DIR}"
 
 echo "3. Configurando entorno virtual Python..."

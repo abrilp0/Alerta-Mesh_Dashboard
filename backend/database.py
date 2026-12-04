@@ -81,8 +81,143 @@ def init_db(db_path: str = DB_PATH):
     )
     """)
 
+    _init_operation_tables(c)
+
     conn.commit()
     conn.close()
+
+NODE_EXTRA_COLUMNS = {
+    "role": "TEXT",
+    "label": "TEXT",
+    "fixed_lat": "REAL",
+    "fixed_lon": "REAL",
+    "coverage_km": "REAL",
+    "hops": "INTEGER",
+}
+
+DEFAULT_UNITS = [
+    ("B-1", "Bomberos · rescate"),
+    ("B-2", "Bomberos · ambulancia"),
+    ("C-1", "Carabineros"),
+]
+
+def _init_operation_tables(c):
+    """Tablas de operación. Es idempotente y migra bases ya existentes."""
+    c.execute("PRAGMA table_info(nodes)")
+    have = {row["name"] for row in c.fetchall()}
+    for column, kind in NODE_EXTRA_COLUMNS.items():
+        if column not in have:
+            c.execute(f"ALTER TABLE nodes ADD COLUMN {column} {kind}")
+
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS incidents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        code TEXT UNIQUE,
+        ref TEXT,
+        node_num INTEGER,
+        origin_name TEXT,
+        type TEXT,
+        people INTEGER,
+        place TEXT,
+        lat REAL,
+        lon REAL,
+        reporter TEXT,
+        message TEXT,
+        status TEXT DEFAULT 'nuevo',
+        unit TEXT DEFAULT '',
+        priority TEXT DEFAULT 'media',
+        hops INTEGER,
+        direct BOOLEAN DEFAULT 0,
+        fallback TEXT,
+        created_at INTEGER,
+        updated_at INTEGER,
+        resolved_at INTEGER
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS incident_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        incident_id INTEGER,
+        timestamp INTEGER,
+        text TEXT
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS point_status (
+        node_num INTEGER PRIMARY KEY,
+        people INTEGER,
+        wifi INTEGER,
+        needs TEXT,
+        solar TEXT,
+        timestamp INTEGER
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS registry (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        node_num INTEGER,
+        name TEXT,
+        state TEXT,
+        timestamp INTEGER,
+        UNIQUE(node_num, name)
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS notices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        dest TEXT,
+        text TEXT,
+        operator TEXT,
+        status TEXT,
+        packet_id INTEGER,
+        timestamp INTEGER
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS audit (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        timestamp INTEGER,
+        who TEXT,
+        text TEXT
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS links (
+        a INTEGER,
+        b INTEGER,
+        last_seen INTEGER,
+        snr REAL,
+        PRIMARY KEY (a, b)
+    )
+    """)
+    c.execute("""
+    CREATE TABLE IF NOT EXISTS channel_usage (
+        minute INTEGER PRIMARY KEY,
+        util REAL
+    )
+    """)
+    c.execute("CREATE TABLE IF NOT EXISTS units (code TEXT PRIMARY KEY, label TEXT)")
+    c.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
+
+    c.execute("SELECT COUNT(*) AS n FROM units")
+    if c.fetchone()["n"] == 0:
+        c.executemany("INSERT INTO units (code, label) VALUES (?, ?)", DEFAULT_UNITS)
+
+def query(sql: str, params: tuple = (), db_path: str = DB_PATH) -> List[Dict[str, Any]]:
+    conn = get_connection(db_path)
+    try:
+        return [dict(r) for r in conn.execute(sql, params).fetchall()]
+    finally:
+        conn.close()
+
+def execute(sql: str, params: tuple = (), db_path: str = DB_PATH) -> int:
+    conn = get_connection(db_path)
+    try:
+        cur = conn.execute(sql, params)
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
 
 def upsert_node(
     node_num: int,
@@ -97,11 +232,16 @@ def upsert_node(
     voltage: Optional[float] = None,
     snr: Optional[float] = None,
     rssi: Optional[int] = None,
-    db_path: str = DB_PATH
+    db_path: str = DB_PATH,
+    heard_at: Optional[int] = None,
+    hops: Optional[int] = None
 ):
+    """heard_at permite registrar nodos que la radio recuerda sin darlos por recién escuchados.
+    heard_at=0 significa "nunca escuchado"."""
     conn = get_connection(db_path)
     c = conn.cursor()
     now = int(time.time())
+    heard = now if heard_at is None else int(heard_at)
 
     try:
         c.execute("SELECT * FROM nodes WHERE node_num = ?", (node_num,))
@@ -124,21 +264,22 @@ def upsert_node(
                 long_name = ?, short_name = ?, hw_model = ?,
                 latitude = ?, longitude = ?, altitude = ?,
                 battery_level = ?, voltage = ?, snr = ?, rssi = ?,
-                last_heard = ?, is_online = 1
+                last_heard = ?, is_online = 1, hops = ?
             WHERE node_num = ?
-            """, (new_long, new_short, new_hw, new_lat, new_lon, new_alt, new_bat, new_volt, new_snr, new_rssi, now, node_num))
+            """, (new_long, new_short, new_hw, new_lat, new_lon, new_alt, new_bat, new_volt, new_snr, new_rssi,
+                  max(heard, existing["last_heard"] or 0), hops if hops is not None else existing["hops"], node_num))
         else:
             c.execute("""
             INSERT INTO nodes (
                 node_num, node_id, long_name, short_name, hw_model,
                 latitude, longitude, altitude, battery_level, voltage,
-                snr, rssi, last_heard, is_online
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                snr, rssi, last_heard, is_online, hops
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
             """, (node_num, node_id, long_name or f"Nodo {node_id}", short_name or node_id[-4:], hw_model or "WisBlock",
-                  latitude, longitude, altitude, battery_level, voltage, snr, rssi, now))
+                  latitude, longitude, altitude, battery_level, voltage, snr, rssi, heard, hops))
 
         # Guardar en histórico de ruta si viene posición válida
-        if latitude is not None and longitude is not None and latitude != 0 and longitude != 0:
+        if heard_at is None and latitude is not None and longitude is not None and latitude != 0 and longitude != 0:
             c.execute("""
             INSERT INTO position_history (node_num, latitude, longitude, altitude, timestamp)
             VALUES (?, ?, ?, ?, ?)

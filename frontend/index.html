@@ -3,298 +3,302 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070B14">
-  <title>ALERTA MESH — Puesto de Mando C2</title>
+  <title>Alerta Mesh — Central de emergencia</title>
   <link rel="icon" href="/static/images/logo.jpeg">
+  <script src="/static/js/theme.js"></script>
   <link rel="stylesheet" href="/static/css/leaflet.css">
-  <link rel="stylesheet" href="/static/css/app.css?v=2026102002">
+  <link rel="stylesheet" href="/static/css/app.css?v=3">
 </head>
-<body data-tab="map">
-
-  <!-- ===== Sprite de iconos SVG (inline, sin dependencias externas) ===== -->
+<body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+      <symbol id="i-network" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><path d="M7.2 16.4 10.8 7.6M16.8 16.4 13.2 7.6M8 18h8"/></symbol>
       <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
-      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
-      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></symbol>
-      <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
-      <symbol id="i-base" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
-      <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol>
-      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
-      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
       <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
       <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="m17 9 5 6M22 9l-5 6"/></symbol>
-      <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 18h14v3H5zM12 3v2M4.5 6.5 6 8M19.5 6.5 18 8M2 12h2M20 12h2"/></symbol>
-      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6"/></symbol>
       <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-11 11M22 2l-7 20-4-9-9-4z"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
-      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="1"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
-      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
-      <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
-      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
-      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     </defs>
   </svg>
 
-  <!-- ===== 1. BARRA SUPERIOR C2 ===== -->
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand__logo">
-        <img src="/static/images/logo.jpeg" alt="Logo Alerta Mesh" width="36" height="36"
-             onerror="this.hidden=true;this.nextElementSibling.removeAttribute('hidden')">
-        <!-- Respaldo si el logo no está disponible -->
-        <svg class="brand__fallback" hidden viewBox="0 0 36 36" aria-hidden="true">
-          <path d="M18 3 31 10.5v15L18 33 5 25.5v-15z" fill="none" stroke="currentColor" stroke-width="1.6"/>
-          <circle cx="18" cy="18" r="2.6" fill="currentColor"/>
-          <path d="M18 18 18 8M18 18l8.7 5M18 18l-8.7 5" stroke="currentColor" stroke-width="1.4" fill="none"/>
+  <div class="shell">
+    <!-- ===== Navegación lateral ===== -->
+    <aside class="rail">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 40 40" role="img" aria-label="Alerta Mesh">
+          <path class="logo-a" d="M6 31 17 9c1.6-3 4.4-3 6 0l11 22"/>
+          <path class="logo-net" d="M7 31c5-5 8-9 12-12 4 3 8 7 13 12"/>
+          <circle class="logo-node" cx="7" cy="31" r="3"/><circle class="logo-node" cx="19" cy="19" r="3"/><circle class="logo-dot" cx="32" cy="31" r="3"/>
         </svg>
-      </span>
-      <div class="brand__text">
-        <div class="brand__title">ALERTA MESH <span class="badge badge--blue">NODO MADRE C2</span></div>
-        <div class="brand__sub">Puesto de Mando · Comunicaciones de emergencia</div>
-      </div>
-    </div>
-
-    <div class="topbar__group">
-      <!-- Estado de la radio LoRa -->
-      <div class="radio-chip" aria-label="Estado de la radio LoRa">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span class="radio-chip__state">BASE ACTIVA</span>
-        <span class="radio-chip__sep"></span>
-        <span class="mono radio-chip__freq">915 MHz</span>
-        <span class="radio-chip__sep radio-ch"></span>
-        <span class="mono radio-ch">CH 0</span>
-        <span class="radio-chip__sep radio-aes"></span>
-        <span class="mono radio-aes"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-lock"/></svg> AES-256</span>
+        <div>
+          <div class="brand__name">Alerta Mesh</div>
+          <div class="brand__site" id="site-name">Central de emergencia</div>
+        </div>
       </div>
 
-      <!-- Métricas rápidas -->
-      <div class="metrics">
-        <div class="metric"><span class="metric__label">En línea</span><span class="metric__value mono"><b data-metric="online">6</b></span></div>
-        <div class="metric"><span class="metric__label">Flota</span><span class="metric__value mono"><b data-metric="total">8</b></span></div>
+      <nav class="nav" aria-label="Secciones">
+        <a href="#operacion" data-view="operacion"><svg class="ic"><use href="#i-alert"/></svg><span class="nav__label">Operación</span><span class="badge" id="nav-new" hidden></span></a>
+        <a href="#red" data-view="red"><svg class="ic"><use href="#i-network"/></svg><span class="nav__label">Puntos y red</span></a>
+        <a href="#radio" data-view="radio"><svg class="ic"><use href="#i-radio"/></svg><span class="nav__label">Radio</span></a>
+        <a href="/app" target="_blank" rel="noopener"><svg class="ic"><use href="#i-phone"/></svg><span class="nav__label">App móvil</span></a>
+      </nav>
+
+      <section class="sys" aria-label="Estado del sistema">
+        <div class="sys__row"><i class="dot" id="radio-dot"></i><div><b id="radio-state">Conectando…</b><div class="muted mono small" id="radio-detail"></div></div></div>
+        <div class="sys__row"><i class="dot dot--square dot--amber"></i><div><b>Operación local</b><div class="muted small" id="backup-pending"></div></div></div>
+        <div>
+          <div class="sys__meter"><span class="muted">Uso del canal</span><span class="mono" id="rail-util">—</span></div>
+          <div class="bar"><span id="rail-util-bar"></span></div>
+        </div>
+      </section>
+
+      <div class="rail__foot">
+        <div class="segmented" role="radiogroup" aria-label="Tema de color">
+          <button type="button" role="radio" data-theme-set="dark">Oscuro</button>
+          <button type="button" role="radio" data-theme-set="light">Claro</button>
+        </div>
+        <a class="btn btn--outline" href="/app" target="_blank" rel="noopener"><svg class="ic"><use href="#i-download"/></svg>Descargar app (APK)</a>
+        <div class="university">
+          <img src="/static/images/logo-ua.jpg" alt="Universidad Autónoma de Chile">
+          <span>Proyecto desarrollado en la Universidad Autónoma de Chile</span>
+        </div>
+        <label class="field">Operador de turno
+          <input type="text" id="operator" maxlength="60" placeholder="Nombre">
+        </label>
+      </div>
+    </aside>
+
+    <div class="content">
+      <!-- ============================ OPERACIÓN ============================ -->
+      <div class="view" id="view-operacion">
+        <header class="head">
+          <div><h1>Operación</h1><div class="muted">SOS recibidos por este nodo</div></div>
+          <div class="head__right">
+            <div class="clocks mono"><span><span class="muted">Local </span><span id="clock-local"></span></span><span><span class="muted">UTC </span><span id="clock-utc"></span></span></div>
+            <button type="button" class="btn" id="mute" aria-pressed="false"><svg class="ic"><use href="#i-volume"/></svg><span>Sirena activa</span></button>
+          </div>
+        </header>
+
+        <div class="alert" id="banner" role="alert" hidden>
+          <svg class="ic"><use href="#i-alert"/></svg>
+          <div class="alert__text"><b id="banner-title"></b> <span id="banner-detail"></span></div>
+          <button type="button" class="btn btn--danger" id="banner-attend">Atender</button>
+        </div>
+
+        <section class="stats" id="stats" aria-label="Resumen"></section>
+
+        <div class="ops">
+          <section class="card queue" aria-label="Cola de SOS">
+            <div class="card__head">
+              <h2>Cola de SOS</h2>
+              <div class="tabs" role="tablist" aria-label="Filtrar por estado" id="filters"></div>
+            </div>
+            <div class="queue__list" id="queue"></div>
+          </section>
+
+          <section class="card mapcard" aria-label="Mapa">
+            <div class="maptools">
+              <div class="segmented" role="radiogroup" aria-label="Capa base">
+                <button type="button" role="radio" data-base="street">Mapa</button>
+                <button type="button" role="radio" data-base="sat">Satélite</button>
+              </div>
+              <div class="checks">
+                <label><input type="checkbox" data-layer="incidents" checked>Incidentes</label>
+                <label><input type="checkbox" data-layer="points" checked>Puntos</label>
+                <label><input type="checkbox" data-layer="network" checked>Red</label>
+                <label><input type="checkbox" data-layer="coverage" checked>Cobertura</label>
+                <label><input type="checkbox" data-layer="trails">Rastros</label>
+              </div>
+              <div class="maptools__right">
+                <button type="button" class="btn btn--small" id="center-map">Centrar malla</button>
+                <select id="plan-kind" aria-label="Tipo de nodo planificado" hidden>
+                  <option value="punto">Punto de Encuentro · 2,5 km</option>
+                  <option value="repetidor">Repetidor en altura · 5 km</option>
+                </select>
+                <button type="button" class="btn btn--small" id="plan" aria-pressed="false"><svg class="ic"><use href="#i-plus"/></svg>Planificar nodo</button>
+              </div>
+            </div>
+            <div class="mapwrap">
+              <div id="map"></div>
+              <div class="maphint" id="maphint" hidden></div>
+              <ul class="legend">
+                <li><i class="dot dot--red"></i>Sin asignar</li>
+                <li><i class="dot dot--amber"></i>Asignado</li>
+                <li><i class="dot dot--blue"></i>En camino</li>
+                <li><i class="dot dot--square dot--green"></i>Punto de Encuentro</li>
+                <li><i class="ring-key"></i>Cobertura estimada</li>
+                <li><i class="line-key"></i>Enlace confirmado</li>
+              </ul>
+            </div>
+            <div class="coverage" id="coverage" aria-live="polite"></div>
+          </section>
+
+          <section class="card detail" aria-label="Detalle del SOS">
+            <div class="detail__empty muted" id="detail-empty">No hay ningún SOS seleccionado.</div>
+            <div class="detail__body" id="detail" hidden>
+              <div class="detail__top">
+                <div class="detail__meta"><span id="d-status"></span><span class="mono muted" id="d-code"></span></div>
+                <h2 id="d-type"></h2>
+                <p class="quote" id="d-message"></p>
+              </div>
+              <div class="detail__scroll">
+                <dl class="facts" id="d-facts"></dl>
+                <div id="d-route" class="routes"></div>
+                <div><h3 class="muted">Bitácora</h3><ol class="log" id="d-events"></ol></div>
+              </div>
+              <div class="detail__actions">
+                <ol class="progress" id="d-progress" aria-label="Progreso de la atención"></ol>
+                <label class="field">Unidad asignada<select id="d-unit"></select></label>
+                <div class="row">
+                  <button type="button" class="btn btn--primary grow" id="d-next"></button>
+                  <button type="button" class="btn" id="d-reopen">Reabrir</button>
+                </div>
+              </div>
+              <form class="detail__reply" id="reply-form">
+                <label for="reply-text"><b>Responder a quien pidió ayuda</b> <span class="muted" id="d-via"></span></label>
+                <div class="chips" id="reply-quick"></div>
+                <textarea id="reply-text" rows="2" maxlength="120" placeholder="Mensaje breve…"></textarea>
+                <div class="row row--between">
+                  <span class="mono muted small" id="reply-count">0/120</span>
+                  <button type="submit" class="btn btn--invert"><svg class="ic"><use href="#i-send"/></svg>Enviar</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
       </div>
 
-      <!-- Reloj militar dual -->
-      <div class="clocks" aria-label="Reloj local y UTC">
-        <div class="clock"><span class="clock__label">LOCAL</span><span class="clock__time mono" data-clock="local">00:00:00</span></div>
-        <div class="clock"><span class="clock__label">UTC</span><span class="clock__time mono" data-clock="utc">00:00:00</span></div>
+      <!-- ============================ PUNTOS Y RED ============================ -->
+      <div class="view" id="view-red" hidden>
+        <header class="head"><div><h1>Puntos y red</h1><div class="muted">Estado de los Puntos de Encuentro, la infraestructura y la comunicación con la comunidad</div></div></header>
+
+        <div class="split">
+          <section class="card wide" aria-label="Puntos de Encuentro">
+            <div class="card__head row row--between"><h2>Puntos de Encuentro</h2><span class="muted" id="points-summary"></span></div>
+            <div class="scroll-x">
+              <table>
+                <thead><tr><th>Punto</th><th>Estado</th><th>Personas</th><th>Conectados</th><th>Alcance</th><th>Energía</th><th>Último contacto</th><th>Necesidades</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                <tbody id="points-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card narrow pad" aria-label="Buscar persona">
+            <h2>Buscar persona</h2>
+            <div class="muted">Registro “estoy aquí” de todos los Puntos</div>
+            <label class="search"><svg class="ic"><use href="#i-search"/></svg><span class="sr-only">Nombre de la persona</span><input type="search" id="person-search" placeholder="Nombre o apellido"></label>
+            <ul class="people" id="people"></ul>
+          </section>
+        </div>
+
+        <div class="split">
+          <section class="card wide" aria-label="Infraestructura">
+            <div class="card__head row row--between">
+              <div><h2>Infraestructura</h2><div class="muted">Repetidores, instituciones y nodos sin clasificar</div></div>
+              <button type="button" class="btn btn--small" id="add-node">Agregar nodo</button>
+            </div>
+            <div class="scroll-x">
+              <table>
+                <thead><tr><th>Nodo</th><th>Rol</th><th>Alcance</th><th>Estado</th><th>Energía</th><th>SNR</th><th>Saltos</th><th>Último contacto</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                <tbody id="infra-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card narrow pad" aria-label="Uso del canal">
+            <h2>Uso del canal</h2>
+            <div class="muted">Últimos 30 minutos, por minuto</div>
+            <div class="bignum"><span class="mono" id="util-now">—</span><span class="muted small">alerta sobre 40%</span></div>
+            <div class="chart" id="util-chart" role="img" aria-label="Uso del canal"></div>
+            <div class="muted small" id="util-note"></div>
+          </section>
+        </div>
+
+        <div class="thirds">
+          <section class="card pad" aria-label="Aviso a la comunidad">
+            <h2>Aviso a la comunidad</h2>
+            <div class="muted">Se transmite a los Puntos para mostrarlo en la app</div>
+            <form id="notice-form" class="stack">
+              <div class="chips" id="notice-templates"></div>
+              <label class="field">Destino<select id="notice-dest"></select></label>
+              <label class="field">Mensaje<textarea id="notice-text" rows="3" maxlength="160" placeholder="Ej.: Albergue habilitado en…"></textarea></label>
+              <div class="row row--between"><span class="mono muted small" id="notice-count">0/160</span><button type="submit" class="btn btn--primary">Enviar aviso</button></div>
+            </form>
+            <ul class="notices" id="notices"></ul>
+          </section>
+
+          <section class="card pad" aria-label="Respaldo y configuración">
+            <h2>Respaldo y configuración</h2>
+            <div class="muted">La central no necesita internet ni un servidor para operar</div>
+            <dl class="kv" id="backup-info"></dl>
+            <div class="muted small">La sincronización con un servidor central todavía no está implementada. Por ahora el respaldo se hace descargando el archivo.</div>
+            <div class="stack stack--end">
+              <a class="btn" href="/api/backup" id="export-backup">Descargar respaldo</a>
+              <a class="btn" href="/api/config">Exportar configuración</a>
+              <button type="button" class="btn" id="import-config">Importar configuración</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+          </section>
+
+          <section class="card pad" aria-label="Bitácora">
+            <h2>Bitácora</h2>
+            <div class="muted">Quién hizo qué y cuándo</div>
+            <ol class="log log--lined" id="audit"></ol>
+          </section>
+        </div>
       </div>
 
-      <!-- Audio -->
-      <div class="audio-ctl">
-        <button class="icon-btn" type="button" data-action="toggle-mute" aria-pressed="false" aria-label="Silenciar audio" title="Audio activo">
-          <svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg>
-        </button>
-        <button class="icon-btn icon-btn--warn" type="button" data-action="test-siren" aria-label="Probar sirena" title="Probar sirena">
-          <svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg>
-        </button>
+      <!-- ============================ RADIO ============================ -->
+      <div class="view" id="view-radio" hidden>
+        <header class="head"><div><h1>Radio</h1><div class="muted">Mensajes de texto en la malla</div></div></header>
+        <section class="card radiocard" aria-label="Consola de radio">
+          <div class="card__head"><label class="field">Destinatario<select id="radio-target"></select></label></div>
+          <div class="chat" id="chat" role="log" aria-live="polite"></div>
+          <form id="radio-form" class="detail__reply">
+            <div class="chips" id="radio-quick"></div>
+            <label for="radio-text" class="sr-only">Mensaje</label>
+            <textarea id="radio-text" rows="2" maxlength="200" placeholder="Escriba un mensaje…"></textarea>
+            <div class="row row--between"><span class="mono muted small" id="radio-count">0/200</span><button type="submit" class="btn btn--primary"><svg class="ic"><use href="#i-send"/></svg>Transmitir</button></div>
+          </form>
+        </section>
       </div>
-    </div>
-  </header>
-
-  <!-- ===== 5. BANNER DE ALERTA SOS ===== -->
-  <div class="sos" id="sos" role="alert" aria-live="assertive">
-    <div class="sos__stripe" aria-hidden="true"></div>
-    <div class="sos__icon" aria-hidden="true"><svg class="ico ico--lg"><use href="#i-siren"/></svg></div>
-    <div class="sos__body">
-      <div class="sos__title">ALERTA SOS ACTIVA <span class="sos__time mono" id="sos-time">00:52:07 L</span></div>
-      <div class="sos__msg">
-        <strong id="sos-call">CÓNDOR-3</strong>
-        <span class="mono" id="sos-id">!a3f9c21e</span>
-        <span class="mono sos__coords" id="sos-coords">-35.00000, -71.00000</span>
-        <span class="sos__text" id="sos-text">"Atrapado, requiere extracción inmediata."</span>
-      </div>
-    </div>
-    <div class="sos__actions">
-      <button class="btn btn--white" type="button" data-action="sos-view-map"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Ver en Mapa</button>
-      <button class="btn btn--onred" type="button" data-action="sos-silence"><svg class="ico" aria-hidden="true"><use href="#i-volume-off"/></svg> Silenciar Sirena</button>
     </div>
   </div>
 
-  <!-- ===== ÁREA DE TRABAJO ===== -->
-  <main class="workspace">
-
-    <!-- ===== 2. MAPA TÁCTICO CON HUD ===== -->
-    <section class="panel panel--map" id="panel-map" aria-label="Mapa táctico">
-      <div class="map-wrap" id="map-wrap">
-        <span class="corner corner--tl"></span><span class="corner corner--tr"></span>
-        <span class="corner corner--bl"></span><span class="corner corner--br"></span>
-
-        <!--
-          #map : contenedor para Leaflet (L.map('map')).
-          Dentro hay un mapa SIMULADO (#map-mock) solo para maquetación offline.
-          Al inicializar Leaflet, elimine #map-mock (o llame a AlertaMeshUI.removeMock()).
-        -->
-        <div id="map" class="map map--tactical">
-          <div class="map-mock" id="map-mock" aria-hidden="false">
-            <svg class="map-mock__terrain" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
-              <path class="m-peak" d="M600 330C600 270 660 240 720 250C790 262 830 320 800 380C770 440 690 450 640 420C610 400 600 370 600 330Z"/>
-              <path class="m-contour" d="M60 520C140 430 120 330 230 300C340 270 380 190 500 170C620 150 700 90 820 110C900 125 950 170 960 230"/>
-              <path class="m-contour" d="M20 600C120 520 190 470 260 440C350 400 420 330 520 300C640 265 720 210 840 220C920 228 960 290 985 340"/>
-              <path class="m-contour" d="M0 250C80 230 130 170 210 160C300 148 330 90 420 70C500 52 560 70 620 40"/>
-              <path class="m-contour" d="M300 640C330 560 420 540 470 500C540 445 560 420 600 440"/>
-              <path class="m-contour" d="M600 330C600 270 660 240 720 250C790 262 830 320 800 380C770 440 690 450 640 420C610 400 600 370 600 330Z"/>
-              <path class="m-contour" d="M640 340C640 305 680 290 715 298C755 307 775 345 755 378C735 410 685 415 660 395C645 382 640 362 640 340Z"/>
-              <path class="m-contour" d="M678 345C678 330 700 325 715 335C730 346 722 368 705 372C690 375 678 362 678 345Z"/>
-              <path class="m-water" d="M120 0C150 90 110 150 190 230C260 300 330 330 360 420C385 495 440 540 430 640"/>
-              <path class="m-road" d="M0 400C150 380 260 420 380 380C520 335 640 470 760 440C860 415 930 470 1000 450"/>
-              <path class="m-road m-road--minor" d="M500 0C510 120 480 200 520 300C545 360 540 480 560 640"/>
-            </svg>
-            <svg class="map-mock__trails" id="trails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <div class="map-mock__markers" id="markers"></div>
-            <div class="map-vignette" aria-hidden="true"></div>
-          </div>
-        </div>
-
-        <!-- Retícula que sigue al puntero -->
-        <div class="reticle" id="reticle" aria-hidden="true"><span class="reticle__h"></span><span class="reticle__v"></span></div>
-
-        <!-- HUD: coordenadas en vivo -->
-        <div class="hud hud-coords" aria-label="Coordenadas de la retícula">
-          <div class="hud__label"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-crosshair"/></svg> RETÍCULA</div>
-          <div class="hud-coords__row mono"><span>LAT</span><b id="ret-lat">-00.00000</b></div>
-          <div class="hud-coords__row mono"><span>LON</span><b id="ret-lon">-00.00000</b></div>
-        </div>
-
-        <!-- HUD: selector de capas -->
-        <div class="hud hud-layers" role="radiogroup" aria-label="Capa de mapa">
-          <span class="hud-layers__icon" aria-hidden="true"><svg class="ico"><use href="#i-layers"/></svg></span>
-          <button type="button" role="radio" aria-checked="true" class="seg is-active" data-layer="tactical"><span class="hide-sm">Táctico </span>Nocturno</button>
-          <button type="button" role="radio" aria-checked="false" class="seg" data-layer="sat">Satelital</button>
-          <button type="button" role="radio" aria-checked="false" class="seg" data-layer="streets">Calles</button>
-        </div>
-
-        <!-- HUD: escala, norte y leyenda -->
-        <div class="hud hud-scale">
-          <div class="hud-scale__row">
-            <svg class="north" viewBox="0 0 24 24" aria-label="Norte"><path d="M12 3 7 20l5-4 5 4z" fill="currentColor" opacity=".85"/><text x="12" y="1" font-size="0"></text></svg>
-            <div class="scale"><i></i><span class="mono">500 m</span></div>
-          </div>
-          <ul class="legend">
-            <li><i class="lg lg--base"></i>Base</li>
-            <li><i class="lg lg--online"></i>Online</li>
-            <li><i class="lg lg--idle"></i>Inactivo</li>
-            <li><i class="lg lg--sos"></i>SOS</li>
-          </ul>
-        </div>
-
-        <!-- HUD: acciones tácticas -->
-        <div class="hud-actions">
-          <button class="btn btn--hud" type="button" data-action="center-mesh"><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg> Centrar Malla</button>
-          <button class="btn btn--hud" type="button" data-action="toggle-trails" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-route"/></svg> Rastros GPS</button>
-        </div>
-
-        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <!-- ===== Configurar nodo ===== -->
+  <dialog id="node-dialog">
+    <form id="node-form" class="stack">
+      <h2>Configurar nodo</h2>
+      <label class="field">ID del nodo<input type="text" id="n-id" required pattern="!?[0-9a-fA-F]{1,8}" placeholder="!a1b2c3d4"></label>
+      <label class="field">Nombre visible<input type="text" id="n-label" maxlength="60" placeholder="Ej.: Escuela Sector Oriente"></label>
+      <label class="field">Rol
+        <select id="n-role">
+          <option value="punto">Punto de Encuentro</option>
+          <option value="repetidor">Repetidor</option>
+          <option value="institucion">Institución</option>
+          <option value="central">Central</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+      <div class="two">
+        <label class="field">Latitud fija<input type="number" id="n-lat" step="any" min="-90" max="90" placeholder="-35.68120"></label>
+        <label class="field">Longitud fija<input type="number" id="n-lon" step="any" min="-180" max="180" placeholder="-71.72680"></label>
       </div>
-    </section>
+      <label class="field">Alcance estimado (km)<input type="number" id="n-km" step="0.1" min="0.1" max="100" placeholder="Según el rol"></label>
+      <div class="muted small">Si deja la posición vacía se usa el GPS que informe el nodo.</div>
+      <div class="row row--end"><button type="button" class="btn" id="n-cancel">Cancelar</button><button type="submit" class="btn btn--primary">Guardar</button></div>
+    </form>
+  </dialog>
 
-    <!-- ===== 3. MONITOR DE FLOTA ===== -->
-    <aside class="panel panel--fleet" id="panel-fleet" aria-label="Monitor de flota">
-      <header class="panel__head">
-        <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg> Monitor de flota</h2>
-        <span class="count mono" id="fleet-count">0/0</span>
-      </header>
-      <div class="fleet__tools">
-        <label class="search">
-          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="fleet-search" type="search" placeholder="Buscar indicativo, nombre o ID…" autocomplete="off" spellcheck="false" aria-label="Buscar rescatista">
-        </label>
-        <div class="chips" role="group" aria-label="Filtrar por estado">
-          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Todos <b class="mono" data-chip="all">0</b></button>
-          <button type="button" class="chip" data-filter="online" aria-pressed="false">Online <b class="mono" data-chip="online">0</b></button>
-          <button type="button" class="chip" data-filter="idle" aria-pressed="false">Inactivo <b class="mono" data-chip="idle">0</b></button>
-          <button type="button" class="chip chip--sos" data-filter="sos" aria-pressed="false">SOS <b class="mono" data-chip="sos">0</b></button>
-        </div>
-      </div>
-      <div class="fleet__list" id="fleet-list" role="list"></div>
-    </aside>
-
-    <!-- ===== 4. CONSOLA DE RADIO ===== -->
-    <section class="panel panel--radio" id="panel-radio" aria-label="Consola de radio y comunicaciones">
-      <header class="panel__head">
-        <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-radio"/></svg> Consola de radio</h2>
-        <span class="tx-state mono"><i class="live-dot live-dot--sm" aria-hidden="true"></i>CANAL LIBRE</span>
-      </header>
-
-      <div class="radio__to">
-        <label class="field-label" for="radio-target">Destinatario</label>
-        <div class="select">
-          <select id="radio-target"></select>
-        </div>
-      </div>
-
-      <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Historial de mensajes"></div>
-
-      <div class="quick" role="group" aria-label="Reportes tácticos rápidos">
-        <button type="button" class="quick__btn" data-template="SITREP — Solicito reporte de situación: posición, estado del equipo y novedades."><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>SITREP</button>
-        <button type="button" class="quick__btn" data-template="BASE OK — Base operativa, malla estable. Mantener enlace."><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Base OK</button>
-        <button type="button" class="quick__btn" data-template="RETORNO BASE — Todos los equipos retornen al puesto de mando por ruta segura."><svg class="ico" aria-hidden="true"><use href="#i-return"/></svg>Retorno Base</button>
-        <button type="button" class="quick__btn quick__btn--sos" data-template="ALERTA SOS — Base solicita auxilio inmediato. Confirmar posición y estado."><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Alerta SOS</button>
-      </div>
-
-      <form class="composer" id="composer" autocomplete="off">
-        <label class="sr-only" for="radio-input">Mensaje</label>
-        <textarea id="radio-input" rows="2" maxlength="200" placeholder="Escriba un mensaje de texto LoRa…"></textarea>
-        <div class="composer__foot">
-          <span class="counter mono" id="char-count">0/200</span>
-          <button class="btn btn--primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg> Transmitir</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- ===== PANEL BASE (visible en móvil/tablet vertical) ===== -->
-    <section class="panel panel--base" id="panel-base" aria-label="Estado de la base">
-      <header class="panel__head">
-        <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-base"/></svg> Estado de la base</h2>
-        <span class="badge badge--blue">NODO MADRE C2</span>
-      </header>
-      <div class="base__scroll">
-        <div class="card">
-          <div class="card__title">Radio LoRa</div>
-          <dl class="kv">
-            <div><dt>Estado</dt><dd><span class="live-dot live-dot--sm"></span> Base activa</dd></div>
-            <div><dt>Frecuencia</dt><dd class="mono">915 MHz</dd></div>
-            <div><dt>Canal</dt><dd class="mono">0</dd></div>
-            <div><dt>Cifrado</dt><dd class="mono">AES-256</dd></div>
-          </dl>
-        </div>
-        <div class="card">
-          <div class="card__title">Malla</div>
-          <dl class="kv">
-            <div><dt>Nodos en línea</dt><dd class="mono"><b data-metric="online">6</b></dd></div>
-            <div><dt>Flota total</dt><dd class="mono"><b data-metric="total">8</b></dd></div>
-            <div><dt>Alertas SOS</dt><dd class="mono"><b data-metric="sos">1</b></dd></div>
-          </dl>
-        </div>
-        <div class="card">
-          <div class="card__title">Reloj</div>
-          <div class="base__clocks">
-            <div class="clock clock--lg"><span class="clock__label">LOCAL</span><span class="clock__time mono" data-clock="local">00:00:00</span></div>
-            <div class="clock clock--lg"><span class="clock__label">UTC</span><span class="clock__time mono" data-clock="utc">00:00:00</span></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card__title">Audio</div>
-          <div class="base__audio">
-            <button class="btn" type="button" data-action="toggle-mute" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-volume"/></svg> <span data-mute-label>Audio activo</span></button>
-            <button class="btn btn--danger" type="button" data-action="test-siren"><svg class="ico" aria-hidden="true"><use href="#i-siren"/></svg> Probar sirena</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ===== 6. NAVEGACIÓN INFERIOR (móvil y tablet) ===== -->
-  <nav class="tabbar" aria-label="Navegación principal">
-    <button type="button" class="tab is-active" data-tab="map" aria-current="page"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-map"/></svg><span>Mapa</span></button>
-    <button type="button" class="tab" data-tab="fleet"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-users"/></svg><span>Flota</span><b class="tab__badge mono" data-sos-count hidden>0</b></button>
-    <button type="button" class="tab" data-tab="radio"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-radio"/></svg><span>Radio</span></button>
-    <button type="button" class="tab" data-tab="base"><svg class="ico ico--tab" aria-hidden="true"><use href="#i-base"/></svg><span>Base</span></button>
-  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="/static/js/leaflet.js"></script>
-  <script src="/static/js/app.js?v=2026102002"></script>
+  <script src="/static/js/app.js?v=3"></script>
 </body>
 </html>

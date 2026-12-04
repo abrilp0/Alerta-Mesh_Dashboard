@@ -3,7 +3,9 @@ import time
 import os
 import sys
 import logging
-from typing import Callable, Optional, Dict, Any
+from typing import Callable, Optional, Dict, Any, Tuple
+
+from . import protocol
 
 logger = logging.getLogger("alertamesh.radio")
 logging.basicConfig(level=logging.INFO)
@@ -18,6 +20,8 @@ class RadioManager:
         self.is_connected = False
         self.my_node_num = 0
         self.my_node_id = ""
+        self._seen_packets: Dict[Any, float] = {}
+        self._last_channel_sample = 0.0
 
     def start(self):
         self.running = True
@@ -57,7 +61,50 @@ class RadioManager:
                             })
                         except Exception:
                             pass
+            else:
+                try:
+                    self._sample_channel_usage()
+                except Exception as e:
+                    logger.debug(f"No se pudo leer el uso del canal: {e}")
             time.sleep(5)
+
+    def _sample_channel_usage(self):
+        if time.time() - self._last_channel_sample < 60 or not self.interface:
+            return
+        me = (getattr(self.interface, "nodesByNum", None) or {}).get(self.my_node_num, {})
+        util = me.get("deviceMetrics", {}).get("channelUtilization")
+        if util is None:
+            return
+        from . import operations
+        self._last_channel_sample = time.time()
+        operations.record_channel_usage(float(util))
+        self._emit({"type": "changed"})
+
+    def _emit(self, event: Dict[str, Any]):
+        if self.on_packet_callback:
+            try:
+                self.on_packet_callback(event)
+            except Exception as e:
+                logger.debug(f"Aviso al notificar evento: {e}")
+
+    def _on_connection_lost(self, interface=None):
+        if interface is not None and interface is not self.interface:
+            return
+        logger.warning("Se perdió la conexión con la radio.")
+        self.is_connected = False
+        self._emit({"type": "radio_status", "data": self.get_status()})
+
+    def _is_duplicate(self, from_num: int, packet_id: Any) -> bool:
+        if not packet_id:
+            return False
+        now = time.time()
+        if len(self._seen_packets) > 500:
+            self._seen_packets = {k: t for k, t in self._seen_packets.items() if now - t < 600}
+        key = (from_num, packet_id)
+        if now - self._seen_packets.get(key, 0) < 600:
+            return True
+        self._seen_packets[key] = now
+        return False
 
     def _connect_radio(self):
         if not os.path.exists(self.port):
@@ -100,6 +147,7 @@ class RadioManager:
             # Suscribir a eventos
             try:
                 pub.subscribe(self._on_meshtastic_receive, "meshtastic.receive")
+                pub.subscribe(self._on_connection_lost, "meshtastic.connection.lost")
                 logger.info("Suscrito a eventos meshtastic.receive")
             except Exception as e:
                 logger.debug(f"Aviso al suscribir evento: {e}")
@@ -139,7 +187,7 @@ class RadioManager:
             logger.error(f"Error procesando paquete entrante: {e}", exc_info=True)
 
     def _process_packet(self, packet: Dict[str, Any]):
-        from . import database
+        from . import database, operations
 
         from_raw = packet.get("from", 0)
         try:
@@ -158,6 +206,14 @@ class RadioManager:
         rx_snr = packet.get("rxSnr")
         rx_rssi = packet.get("rxRssi")
         hop_limit = packet.get("hopLimit", 3)
+        hop_start = packet.get("hopStart")
+        hops = max(0, hop_start - packet.get("hopLimit", 0)) if hop_start else None
+
+        if self._is_duplicate(from_num, packet_id):
+            return
+        # Un paquete sin saltos confirma enlace de radio directo con esta central
+        if hops == 0 and self.my_node_num and from_num != self.my_node_num and rx_snr is not None:
+            operations.record_link(self.my_node_num, from_num, rx_snr)
 
         decoded = packet.get("decoded", {})
         portnum = decoded.get("portnum")
@@ -167,8 +223,9 @@ class RadioManager:
 
         # 1. Telemetría y nodo
         node_name = from_id
-        if self.interface and hasattr(self.interface, "nodes") and from_num in self.interface.nodes:
-            user = self.interface.nodes[from_num].get("user", {})
+        by_num = getattr(self.interface, "nodesByNum", None) or {}
+        if from_num in by_num:
+            user = by_num[from_num].get("user", {})
             node_name = user.get("longName") or user.get("shortName") or from_id
 
         # 2. Mensajes de texto
@@ -181,7 +238,8 @@ class RadioManager:
                 elif isinstance(raw_payload, str):
                     text = raw_payload
             text = text or ""
-            is_sos = any(k in text.lower() for k in ["sos", "emergencia", "auxilio", "ayuda", "peligro"])
+            parsed = protocol.parse(text)
+            is_sos = parsed["kind"] == "sos" if parsed else protocol.is_free_text_sos(text)
             
             logger.info(f"💬 Mensaje de [{node_name}]: {text}")
             msg_id = database.save_message(
@@ -195,6 +253,13 @@ class RadioManager:
                 rx_snr=rx_snr,
                 rx_rssi=rx_rssi
             )
+
+            if from_num and from_num != self.my_node_num:
+                database.upsert_node(node_num=from_num, node_id=from_id, snr=rx_snr, rssi=rx_rssi, hops=hops)
+            incident = operations.handle_incoming_text(
+                from_num, to_num, text, self.my_node_num, hops=hops, radio=self)
+            if incident:
+                self._emit({"type": "sos", "data": {"id": incident["id"], "code": incident["code"]}})
 
             # Notificar al callback
             if self.on_packet_callback:
@@ -214,6 +279,19 @@ class RadioManager:
                     }
                 })
 
+        # Confirmaciones de entrega y vecindad entre nodos
+        elif portnum == "ROUTING_APP" or portnum == 5:
+            request_id = decoded.get("requestId")
+            reason = decoded.get("routing", {}).get("errorReason", "NONE")
+            if request_id and operations.handle_routing_ack(request_id, reason not in ("NONE", 0)):
+                self._emit({"type": "changed"})
+
+        elif portnum == "NEIGHBORINFO_APP" or portnum == 71:
+            info = decoded.get("neighborinfo", {})
+            for neighbor in info.get("neighbors", []):
+                operations.record_link(from_num, neighbor.get("nodeId", 0), neighbor.get("snr"))
+            self._emit({"type": "changed"})
+
         # 3. Posición GPS
         elif portnum == "POSITION_APP" or portnum == 3 or portnum == 256: # 256 es PRIVATE_APP anti-fuzzing
             pos = decoded.get("position", {})
@@ -231,7 +309,8 @@ class RadioManager:
                     longitude=lon,
                     altitude=alt,
                     snr=rx_snr,
-                    rssi=rx_rssi
+                    rssi=rx_rssi,
+                    hops=hops
                 )
 
                 if self.on_packet_callback:
@@ -267,7 +346,8 @@ class RadioManager:
                     battery_level=battery,
                     voltage=voltage,
                     snr=rx_snr,
-                    rssi=rx_rssi
+                    rssi=rx_rssi,
+                    hops=hops
                 )
 
                 if self.on_packet_callback:
@@ -301,7 +381,8 @@ class RadioManager:
                 short_name=short_name,
                 hw_model=str(hw_model) if hw_model else None,
                 snr=rx_snr,
-                rssi=rx_rssi
+                rssi=rx_rssi,
+                hops=hops
             )
 
             if self.on_packet_callback:
@@ -345,6 +426,8 @@ class RadioManager:
         except Exception:
             node_num = 0
 
+        if not node_num:
+            return
         node_id = user.get("id") or (f"!{node_num:08x}" if node_num else str(n_key))
         long_name = user.get("longName")
         short_name = user.get("shortName")
@@ -369,23 +452,29 @@ class RadioManager:
             altitude=alt,
             battery_level=battery,
             voltage=voltage,
-            snr=snr
+            snr=snr,
+            heard_at=n_data.get("lastHeard") or 0,
+            hops=n_data.get("hopsAway")
         )
 
-    def send_text(self, text: str, destination_id: Optional[str] = None, channel_index: int = 0) -> bool:
+    def send(self, text: str, destination_id: Optional[str] = None, channel_index: int = 0) -> Tuple[bool, Optional[int]]:
+        """Transmite un texto. Devuelve (ok, id de paquete) para seguir la confirmación."""
         if not self.is_connected or not self.interface:
             logger.warning("No se puede enviar mensaje: Radio no conectada.")
-            return False
+            return False, None
 
         try:
             dest = destination_id if (destination_id and destination_id != "*") else "^all"
             want_ack = True if dest != "^all" else False
             logger.info(f"🚀 Transmitiendo mensaje LoRa a '{dest}' (canal {channel_index}): {text}")
-            self.interface.sendText(text, destinationId=dest, wantAck=want_ack, channelIndex=channel_index)
-            return True
+            sent = self.interface.sendText(text, destinationId=dest, wantAck=want_ack, channelIndex=channel_index)
+            return True, getattr(sent, "id", None)
         except Exception as e:
             logger.error(f"Error enviando mensaje LoRa: {e}", exc_info=True)
-            return False
+            return False, None
+
+    def send_text(self, text: str, destination_id: Optional[str] = None, channel_index: int = 0) -> bool:
+        return self.send(text, destination_id, channel_index)[0]
 
     def get_status(self) -> Dict[str, Any]:
         return {

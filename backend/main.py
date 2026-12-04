@@ -4,13 +4,13 @@ import asyncio
 import logging
 import time
 import urllib.request
-from typing import List, Set, Optional
+from typing import Any, Dict, List, Set, Optional
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from . import database
+from . import database, operations, protocol, app_download
 from .radio_manager import RadioManager
 
 logger = logging.getLogger("alertamesh.main")
@@ -30,6 +30,7 @@ app = FastAPI(title="Alerta Mesh - Puesto de Mando y Gateway Central")
 
 # Montar estáticos
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.include_router(app_download.router)
 
 # Gestor de conexiones WebSocket
 class ConnectionManager:
@@ -156,6 +157,7 @@ async def send_message(req: SendMessageRequest):
         raise HTTPException(status_code=400, detail="El mensaje no puede estar vacío")
     
     channel_idx = req.channel_index if req.channel_index is not None else 0
+    req.text = protocol.fit(req.text)
     ok = radio.send_text(req.text, req.destination_id, channel_index=channel_idx)
     if not ok:
         raise HTTPException(status_code=503, detail="Radio LoRa no conectada o error en transmisión")
@@ -201,6 +203,133 @@ async def acknowledge_alert(alert_id: int):
         "data": {"alert_id": alert_id}
     })
     return {"status": "ok"}
+
+# --------------------------------------------------------------------------
+# Operación: estado, incidentes, avisos, red y respaldo
+# --------------------------------------------------------------------------
+class OperatorRequest(BaseModel):
+    operator: str = Field("Operador", max_length=60)
+
+class StatusRequest(OperatorRequest):
+    status: str
+
+class UnitRequest(OperatorRequest):
+    unit: str = Field("", max_length=20)
+
+class ReplyRequest(OperatorRequest):
+    text: str = Field(..., min_length=1, max_length=120)
+
+class NoticeRequest(OperatorRequest):
+    dest: str = Field("^all", max_length=12)
+    text: str = Field(..., min_length=1, max_length=160)
+
+class NodeConfigRequest(OperatorRequest):
+    label: str = Field("", max_length=60)
+    role: str = "otro"
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lon: Optional[float] = Field(None, ge=-180, le=180)
+    coverage_km: Optional[float] = Field(None, gt=0, le=100)
+
+async def notify_changed():
+    await ws_manager.broadcast({"type": "changed"})
+
+def require_incident(incident):
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incidente no encontrado o estado no válido")
+    return incident
+
+@app.get("/app", response_class=HTMLResponse)
+async def serve_app_page():
+    return FileResponse(os.path.join(FRONTEND_DIR, "app.html"), media_type="text/html")
+
+@app.get("/api/state")
+def get_state():
+    state = operations.get_state(radio.my_node_num)
+    state["radio"] = radio.get_status()
+    return state
+
+@app.post("/api/incidents/{incident_id}/status")
+async def change_status(incident_id: int, req: StatusRequest):
+    incident = require_incident(operations.set_status(incident_id, req.status, req.operator, radio))
+    await notify_changed()
+    return incident
+
+@app.post("/api/incidents/{incident_id}/unit")
+async def change_unit(incident_id: int, req: UnitRequest):
+    incident = require_incident(operations.set_unit(incident_id, req.unit, req.operator))
+    await notify_changed()
+    return incident
+
+@app.post("/api/incidents/{incident_id}/reply")
+async def reply_incident(incident_id: int, req: ReplyRequest):
+    if not operations.reply(incident_id, req.text.strip(), req.operator, radio):
+        raise HTTPException(status_code=503, detail="No se pudo enviar: radio no conectada o aviso sin origen")
+    await notify_changed()
+    return {"status": "ok"}
+
+@app.post("/api/notices")
+async def create_notice(req: NoticeRequest):
+    if req.dest != "^all" and operations.node_num_of(req.dest) is None:
+        raise HTTPException(status_code=400, detail="Destino no válido")
+    if not operations.send_notice(req.dest, req.text.strip(), req.operator, radio):
+        raise HTTPException(status_code=503, detail="No se pudo enviar: radio no conectada")
+    await notify_changed()
+    return {"status": "ok"}
+
+@app.post("/api/nodes/{node_id}/config")
+async def configure_node(node_id: str, req: NodeConfigRequest):
+    if (req.lat is None) != (req.lon is None):
+        raise HTTPException(status_code=400, detail="Indique latitud y longitud, o ninguna")
+    num = operations.save_node_config(node_id, req.label.strip(), req.role, req.lat, req.lon, req.coverage_km)
+    if num is None:
+        raise HTTPException(status_code=400, detail="ID de nodo o rol no válido")
+    operations.audit(req.operator, f"configuró el nodo {operations.node_name(num)}")
+    await notify_changed()
+    return {"status": "ok"}
+
+@app.get("/api/backup")
+def download_backup():
+    return Response(
+        content=json.dumps(operations.export_backup(), ensure_ascii=False, indent=1),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="alertamesh-respaldo-{int(time.time())}.json"'},
+    )
+
+@app.get("/api/config")
+def download_config():
+    return Response(
+        content=json.dumps(operations.export_config(), ensure_ascii=False, indent=1),
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="alertamesh-config.json"'},
+    )
+
+class ConfigImport(OperatorRequest):
+    config: Dict[str, Any]
+
+@app.post("/api/config")
+async def import_config(req: ConfigImport):
+    cfg = req.config
+    if cfg.get("format") != "alertamesh-config":
+        raise HTTPException(status_code=400, detail="El archivo no es una configuración de Alerta Mesh")
+    imported = 0
+    try:
+        for n in cfg.get("nodes", []):
+            item = NodeConfigRequest(
+                label=n.get("label") or "", role=n.get("role") or "otro",
+                lat=n.get("fixed_lat"), lon=n.get("fixed_lon"), coverage_km=n.get("coverage_km"))
+            if operations.save_node_config(n.get("node_id", ""), item.label, item.role,
+                                           item.lat, item.lon, item.coverage_km) is not None:
+                imported += 1
+        units = [(str(u["code"])[:20], str(u.get("label", ""))[:60]) for u in cfg.get("units", []) if u.get("code")]
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise HTTPException(status_code=400, detail="La configuración tiene datos no válidos")
+    if units:
+        database.execute("DELETE FROM units")
+        for unit in units:
+            database.execute("INSERT OR REPLACE INTO units (code, label) VALUES (?, ?)", unit)
+    operations.audit(req.operator, f"importó configuración ({imported} nodos, {len(units)} unidades)")
+    await notify_changed()
+    return {"status": "ok", "nodes": imported, "units": len(units)}
 
 # Manejador de teselas de mapa con caché local permanente
 # Utiliza ESRI World Street Map y ESRI World Imagery (100% Libres de API Keys, Bloqueos y Marcas de Agua)
@@ -303,6 +432,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     dest = cmd.get("to", None)
                     channel_idx = cmd.get("channel_index", 0)
                     if text.strip():
+                        text = protocol.fit(text)
                         ok = radio.send_text(text, dest, channel_index=channel_idx)
                         if not ok:
                             await websocket.send_text(json.dumps({

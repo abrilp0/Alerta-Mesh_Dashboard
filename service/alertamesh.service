@@ -12,6 +12,9 @@ Environment=PYTHONPATH=/opt/alertamesh
 Environment=ALERTAMESH_SERIAL_PORT=/dev/ttyACM0
 Environment=ALERTAMESH_DB_PATH=/opt/alertamesh/data/alertamesh.db
 Environment=ALERTAMESH_TILES_DIR=/opt/alertamesh/data/tiles
+Environment=ALERTAMESH_APP_DIR=/opt/alertamesh/data/app
+Environment="ALERTAMESH_SITE_NAME=Central de emergencia"
+Environment=ALERTAMESH_CODE_PREFIX=SOS
 ExecStart=/opt/alertamesh/venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000
 Restart=always
 RestartSec=5

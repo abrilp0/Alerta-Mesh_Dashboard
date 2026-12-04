@@ -5,3 +5,4 @@ meshtastic>=2.2.0
 pyserial>=3.5
 pypubsub>=4.0.3
 websockets>=11.0
+qrcode>=7.4

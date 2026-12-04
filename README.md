@@ -108,3 +108,39 @@ sudo systemctl start alertamesh.service
   - **Clave:** `AlertaMesh2026`
   - **URL:** `http://192.168.4.1` o `http://192.168.4.1:8000`
 - **Vía Red Local Ethernet:** `http://<IP_RASPBERRY>:8000` o `http://alertamesh.local:8000`
+
+---
+
+## 🚨 Operación de emergencias
+
+- **Operación:** cola de SOS, mapa con cobertura estimada y enlaces confirmados, asignación de unidad, estados y respuesta a quien pidió ayuda.
+- **Puntos y red:** Puntos de Encuentro, búsqueda de personas, infraestructura, uso del canal, avisos a la comunidad, respaldo y configuración.
+- **Radio:** mensajes de texto libres en la malla.
+- **`/app`:** página pública para descargar la app Android desde la central, sin internet.
+
+El formato de los mensajes entre los Puntos y la central está en [docs/PROTOCOLO.md](docs/PROTOCOLO.md).
+
+### Variables de entorno
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `ALERTAMESH_SITE_NAME` | `Central de emergencia` | Nombre que muestra el dashboard |
+| `ALERTAMESH_CODE_PREFIX` | `SOS` | Prefijo del código de cada aviso |
+| `ALERTAMESH_OFFLINE_AFTER` | `900` | Segundos sin escuchar un nodo para marcarlo sin contacto |
+| `ALERTAMESH_LINK_VALID_FOR` | `7200` | Segundos que un enlace se considera confirmado |
+| `ALERTAMESH_APP_DIR` | `<carpeta de la base>/app` | Carpeta con el `.apk`, un `.zip` opcional y `version.txt` opcional |
+
+El APK no se versiona en git: cópielo en `data/app/` antes de instalar.
+
+### Probar sin radio, con datos ficticios
+
+```bash
+python scripts/demo_data.py demo.db
+ALERTAMESH_DB_PATH=demo.db ALERTAMESH_TILES_DIR=data/tiles ALERTAMESH_APP_DIR=data/app     uvicorn backend.main:app --port 8000
+```
+
+### Antes de usarlo en terreno
+
+- El dashboard **no tiene inicio de sesión**: cualquiera conectado a la red de la central puede operarlo.
+- No existe todavía la sincronización con un servidor externo; el respaldo es una descarga manual.
+- La cobertura dibujada es una estimación y debe validarse con pruebas de enlace.

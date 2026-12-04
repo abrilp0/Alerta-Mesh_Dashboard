@@ -29,3 +29,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# App Android que sirve la central (binario, no se versiona)
+data/app/
