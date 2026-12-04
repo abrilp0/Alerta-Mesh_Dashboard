@@ -471,7 +471,7 @@
     renderChannel();
 
     if (document.activeElement !== $('#notice-dest')) {
-      setOptions($('#notice-dest'), [['^all', 'Todos los Puntos de Encuentro']].concat(points.map(function (n) { return [n.node_id, n.name]; })));
+      setOptions($('#notice-dest'), [['^all', 'Toda la malla']].concat(points.map(function (n) { return [n.node_id, n.name]; })));
     }
     setHtml($('#notices'), data.notices.map(function (n) {
       var dest = n.dest === '^all' ? 'Todos' : (points.filter(function (p) { return p.node_id === n.dest; })[0] || { name: n.dest }).name;

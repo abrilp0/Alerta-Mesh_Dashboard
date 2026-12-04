@@ -23,11 +23,12 @@
 
     <section class="stack">
       <h1>Pide ayuda aunque no haya señal</h1>
-      <p>Con la app te conectas al Wi-Fi de un Punto de Encuentro y tu mensaje llega directo a Bomberos o Carabineros, sin internet.</p>
+      <p>Con la app envías mensajes por una red de radio LoRa, sin internet ni señal celular. Necesitas un nodo Meshtastic (WisBlock RAK4630) cerca: tu teléfono se conecta a él por Bluetooth.</p>
       <a class="btn btn--primary dl__main" id="apk" href="/descarga/apk">Descargar para Android</a>
       <div class="mono muted small center" id="apk-info">Consultando archivo…</div>
       <div class="dl__ok" id="started" role="status" hidden><b>Descarga iniciada.</b> Cuando termine, ábrela desde la notificación o la carpeta Descargas y sigue los pasos de abajo.</div>
-      <div class="dl__box">Si estás conectado al Wi-Fi de la central o de un Punto de Encuentro, la descarga no usa datos ni necesita internet.</div>
+      <div class="dl__box"><b>Ojo con el modo demostración:</b> los SOS que se prueban ahí son simulados y no le llegan a nadie. Para pedir ayuda, la app debe estar vinculada a un nodo.</div>
+      <div class="dl__box">Si estás conectado al Wi-Fi de la central, la descarga no usa datos ni necesita internet.</div>
       <a class="center" id="zip" href="/descarga/zip" hidden>¿Tu teléfono no deja descargar el APK? Descarga la versión ZIP</a>
     </section>
 
@@ -36,13 +37,13 @@
       <ol class="dl__steps">
         <li><span class="mono">1</span><div><b>Descarga el APK</b><p>Toca “Descargar para Android”. Se guarda en la carpeta Descargas.</p></div></li>
         <li><span class="mono">2</span><div><b>Permite la instalación</b><p>Abre el archivo. Si Android lo pide, entra a Configuración y activa “Permitir de esta fuente”.</p></div></li>
-        <li><span class="mono">3</span><div><b>Abre Alerta Mesh</b><p>Escribe tu nombre y listo.</p></div></li>
+        <li><span class="mono">3</span><div><b>Vincula la radio</b><p>Abre la app, activa el Bluetooth, vincula tu nodo y escribe tu nombre. Sin radio solo puedes recorrerla en modo demostración.</p></div></li>
       </ol>
     </section>
 
     <section class="dl__box dl__share" id="share">
       <img id="qr" src="/api/app-qr.svg" alt="Código QR con el enlace a esta página" width="132" height="132">
-      <div><h2>Compártela</h2><p class="muted">Muestra este código a quien esté a tu lado y conectado al mismo Wi-Fi. Lo escanea con la cámara y llega a esta página.</p></div>
+      <div><h2>Compártela</h2><p class="muted">Muestra este código a quien esté a tu lado y conectado a la misma red. Lo escanea con la cámara y llega a esta página.</p></div>
     </section>
 
     <section class="dl__box">

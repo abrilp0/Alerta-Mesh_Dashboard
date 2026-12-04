@@ -133,7 +133,7 @@ def handle_incoming_text(
             add_event(recent[0]["id"], f"Nuevo mensaje: “{text}”")
             return None
         node = database.query("SELECT * FROM nodes WHERE node_num = ?", (from_num,))[0]
-        return _create_incident(
+        incident = _create_incident(
             ref=None, node_num=from_num, origin_name=node_name(from_num), type="Mensaje de auxilio",
             people=0, place="",
             lat=node["fixed_lat"] if node["fixed_lat"] is not None else node["latitude"],
@@ -141,6 +141,10 @@ def handle_incoming_text(
             reporter=node_name(from_num), message=text, priority="alta",
             hops=hops, direct=1 if direct else 0, fallback="",
         )
+        if radio is not None:
+            ok, _ = radio.send(protocol.format_ack(incident["code"]), node_id_of(from_num))
+            add_event(incident["id"], "Acuse enviado a la persona" if ok else "No se pudo enviar el acuse")
+        return incident
 
     if msg["kind"] == "from_central":
         return None
@@ -258,7 +262,7 @@ def send_notice(dest: str, text: str, operator: str, radio) -> bool:
         "INSERT INTO notices (dest, text, operator, status, packet_id, timestamp) VALUES (?, ?, ?, 'transmitido', ?, ?)",
         (dest, text, operator, packet_id, now_ts()),
     )
-    target = "todos los Puntos" if dest == "^all" else node_name(node_num_of(dest))
+    target = "toda la malla" if dest == "^all" else node_name(node_num_of(dest))
     audit(operator, f"envió aviso a {target}: “{text}”")
     return True
 

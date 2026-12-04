@@ -22,6 +22,10 @@ HIGH_TYPES = {"DER", "INU", "INC", "HER"}
 
 SOS_KEYWORDS = ("sos", "emergencia", "auxilio", "ayuda", "peligro")
 
+# Textos que genera una central: nunca deben abrir un incidente en otra
+ACK_PREFIX = "Recibido en la central"
+NOTICE_PREFIX = "AVISO:"
+
 
 def _clean(value: Any) -> str:
     return str(value if value is not None else "").replace("|", "/").replace("\n", " ").strip()
@@ -98,10 +102,18 @@ def format_reply(ref: str, status: str, code: str, text: str = "") -> str:
 
 
 def format_notice(text: str) -> str:
-    return fit("|".join([PREFIX, "A", _clean(text)]))
+    """Texto simple: la app actual muestra el mensaje tal como llega."""
+    return fit(f"{NOTICE_PREFIX} {_clean(text)}")
+
+
+def format_ack(code: str) -> str:
+    """Acuse en texto simple para quien pidió ayuda sin usar AM1."""
+    return fit(f"{ACK_PREFIX}. Código {code}.")
 
 
 def is_free_text_sos(text: str) -> bool:
+    if (text or "").startswith((ACK_PREFIX, NOTICE_PREFIX)):
+        return False
     low = (text or "").lower()
     return any(k in low for k in SOS_KEYWORDS)
 

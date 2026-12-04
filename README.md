@@ -1,5 +1,9 @@
 # Alerta Mesh — Puesto de Mando y Gateway Central (C2)
 
+> **Estado: versión de demostración.** Este dashboard todavía no está conectado al sistema real:
+> falta hacer el cambio en el equipo que opera hoy. Se conectará cuando el sistema nuevo esté operativo.
+> Demostración con datos ficticios: https://alertamesh-demo.vercel.app
+
 Centro de Comando y Control (C2) táctico y Gateway Central autónomo para **Alerta Mesh**. Diseñado para desplegarse en una **Raspberry Pi 4 Model B** en terreno sin conexión a Internet, integrando radiofrecuencia LoRa (WisBlock RAK4630) vía USB, punto de acceso Wi-Fi autónomo, backend asíncrono en FastAPI/WebSockets, almacenamiento local en SQLite y dashboard táctico 100% offline.
 
 ---
@@ -118,7 +122,14 @@ sudo systemctl start alertamesh.service
 - **Radio:** mensajes de texto libres en la malla.
 - **`/app`:** página pública para descargar la app Android desde la central, sin internet.
 
-El formato de los mensajes entre los Puntos y la central está en [docs/PROTOCOLO.md](docs/PROTOCOLO.md).
+### Cómo funciona hoy con la app
+
+La app Android se conecta por Bluetooth a un nodo Meshtastic (WisBlock RAK4630) y envía texto normal.
+Un mensaje con «SOS», «ayuda», «auxilio», «emergencia» o «peligro» abre un aviso en la central, que
+responde con un acuse y un código. Los avisos y respuestas de la central también viajan como texto simple.
+
+Las mejoras planteadas para más adelante (estaciones en los Puntos de Encuentro, formato AM1 y trabajo
+multicanal) están en [docs/MEJORAS_FUTURAS.md](docs/MEJORAS_FUTURAS.md).
 
 ### Variables de entorno
 

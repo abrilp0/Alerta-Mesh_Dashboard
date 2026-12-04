@@ -1,5 +1,8 @@
 # Protocolo AM1
 
+> **Estado: propuesta para una etapa futura.** La app actual no usa este formato: envía texto libre
+> (ver [Texto libre](#texto-libre)). La central ya sabe recibir AM1, pero hoy ningún equipo lo emite.
+
 Formato de los mensajes entre los **Puntos de Encuentro** (o la app) y la **central**.
 Implementación de referencia: [`backend/protocol.py`](../backend/protocol.py).
 
@@ -81,15 +84,16 @@ AM1|R|ref|estado|código|texto
 ### Aviso a la comunidad
 
 ```
-AM1|A|texto
+AVISO: texto
 ```
 
-Se envía a un Punto o al canal completo. El Punto debe mostrarlo a las personas conectadas.
+Viaja como texto simple para que la app actual lo muestre tal cual. Se envía a un nodo o al canal completo.
 
 ## Texto libre
 
 Un mensaje sin el prefijo `AM1` que contenga `sos`, `emergencia`, `auxilio`, `ayuda` o `peligro`
-también abre un incidente («Mensaje de auxilio»). Se usa la posición del nodo. Los mensajes de nodos
+también abre un incidente («Mensaje de auxilio»). Se usa la posición del nodo, y la central contesta
+`Recibido en la central. Código SOS-004.` Los mensajes de nodos
 con rol *institución* no abren incidentes. Las respuestas a estos avisos viajan como texto simple.
 
 ## Limitaciones
