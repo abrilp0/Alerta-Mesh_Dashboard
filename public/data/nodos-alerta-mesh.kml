@@ -1,0 +1,1016 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ex="http://earth.google.com/kml/ext">
+<Document id="1fdWZWTm2eJjgg-aYFFl3guc-nFMm0DE0">
+	<ex:extension>base64;Co4BCoEBCn8KAggBEnkKdwokCiAKAwjQDxoHCNLtZRD_ASEAAAAAAADwPykAAAAAAAAAABgAEg8KCAitgO8HEP8BEKAfGAAaGgoHCP___wcQQBIICK2A7wcQ_wEYoB8gACgAIgkIARIFCP___wcqFwgBEggI____BxD_ARkAAAAAAADwPyAAEgQIARAAGgIIAA</ex:extension>
+	<name>Nodos - experimentos Alerta Mesh</name>
+	<description>Emplazamiento de nodos en pruebas de cobertura con aplicación (app) propia, zonas urbanas con obstáculos, a tres saltos. </description>
+	<Schema name="__managed_schema" id="__managed_schema">
+		<SimpleField type="string" name="str:bm9tYnJl">
+			<displayName>nombre</displayName>
+		</SimpleField>
+		<SimpleField type="string" name="str:ZGVzY3JpcGNpw7Nu">
+			<displayName>descripción</displayName>
+		</SimpleField>
+		<SimpleField type="string" name="str:TiBkZSBwcnVlYmFz">
+			<displayName>N de pruebas</displayName>
+		</SimpleField>
+		<SimpleField type="string" name="str:TGF0aXR1ZA==">
+			<displayName>Latitud</displayName>
+		</SimpleField>
+		<SimpleField type="string" name="str:TG9uZ2l0dWQ=">
+			<displayName>Longitud</displayName>
+		</SimpleField>
+	</Schema>
+	<gx:CascadingStyle kml:id="__managed_style_07BC07471E43A099834E_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff9f3f30</color>
+				<width>6</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_07BC07471E43A099834E_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff9f3f30</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_07137E675D43A08CF114">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_07137E675D43A08CF114_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_07137E675D43A08CF114_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_0BC33B640443A09436F6_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ffa21f7b</color>
+				<width>6</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_07137E675D43A08CF114_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_0BC33B640443A09436F6_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ffa21f7b</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_0BC33B640443A09436F6">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_0BC33B640443A09436F6_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_0BC33B640443A09436F6_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_0ACA89C9E843A0925114_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2f2fd3</color>
+				<width>6</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_021F53200843A099F8EC_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff000000</color>
+				<width>6</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_01D93413C643A09E6D7C_normal">
+		<ex:extension>base64;ErABGAEiqwEKqAEKUGh0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL3NsaWRlX3RlbXBsYXRlLmttbCNtYWluElQKUGh0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS9jdXJyZW50L3NsaWRlX3RlbXBsYXRlLmttbCNtYWluGAA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/slide_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>4</width>
+			</LineStyle>
+			<BalloonStyle>
+				<bgColor>ff4f4737</bgColor>
+				<gx:displayMode>fullscreen</gx:displayMode>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_07F7DD89F343A08C3F34_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=e65100&amp;id=1799&amp;scale=4</href>
+				</Icon>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff0051e6</color>
+				<width>1.8</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>4c0051e6</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_01D93413C643A09E6D7C_highlight">
+		<ex:extension>base64;ErABGAEiqwEKqAEKUGh0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL3NsaWRlX3RlbXBsYXRlLmttbCNtYWluElQKUGh0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS9jdXJyZW50L3NsaWRlX3RlbXBsYXRlLmttbCNtYWluGAA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/slide_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>6</width>
+			</LineStyle>
+			<BalloonStyle>
+				<bgColor>ff4f4737</bgColor>
+				<gx:displayMode>fullscreen</gx:displayMode>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_0ACA89C9E843A0925114_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2f2fd3</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_021F53200843A099F8EC_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff000000</color>
+				<width>4</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_03473DF68943A08C3F36_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>4</width>
+			</LineStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_1FF10045F943A08C3F34_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=097138&amp;id=1899&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff387109</color>
+				<width>1.2</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>4d387109</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_1FF10045F943A08C3F34_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=097138&amp;id=1899&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff387109</color>
+				<width>1.8</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>4d387109</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_1FF10045F943A08C3F34">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_1FF10045F943A08C3F34_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_1FF10045F943A08C3F34_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="__managed_style_0ACA89C9E843A0925114">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_0ACA89C9E843A0925114_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_0ACA89C9E843A0925114_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_07F7DD89F343A08C3F34_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=e65100&amp;id=1799&amp;scale=4</href>
+				</Icon>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff0051e6</color>
+				<width>1.2</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>4c0051e6</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_01D93413C643A09E6D7C">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_01D93413C643A09E6D7C_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_01D93413C643A09E6D7C_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="__managed_style_021F53200843A099F8EC">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_021F53200843A099F8EC_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_021F53200843A099F8EC_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<gx:CascadingStyle kml:id="__managed_style_03473DF68943A08C3F36_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>6</width>
+			</LineStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_01B244438E43A094C55B_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.8</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=a52714&amp;id=1899&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff1427a5</color>
+				<width>1.8</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>4d1427a5</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_01B244438E43A094C55B_normal">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.5</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=a52714&amp;id=1899&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff1427a5</color>
+				<width>1.2</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>4d1427a5</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<gx:CascadingStyle kml:id="__managed_style_07137E675D43A08CF114_highlight">
+		<ex:extension>base64;Eq4BGAEiqQEKpgEKT2h0dHBzOi8vZWFydGguZ29vZ2xlLmNvbS9iYWxsb29uX2NvbXBvbmVudHMvYmFzZS8xLjEuMC4wL2NhcmRfdGVtcGxhdGUua21sI21haW4SUwpPaHR0cHM6Ly9lYXJ0aC5nb29nbGUuY29tL2JhbGxvb25fY29tcG9uZW50cy9iYXNlL2N1cnJlbnQvY2FyZF90ZW1wbGF0ZS5rbWwjbWFpbhgA</ex:extension>
+		<styleUrl>https://earth.google.com/balloon_components/base/1.1.0.0/card_template.kml#main</styleUrl>
+		<Style>
+			<IconStyle>
+				<scale>1.2</scale>
+				<Icon>
+					<href>https://earth.google.com/earth/document/icon?color=1976d2&amp;id=2000&amp;scale=4</href>
+				</Icon>
+				<hotSpot x="64" y="128" xunits="pixels" yunits="insetPixels"/>
+			</IconStyle>
+			<LabelStyle>
+			</LabelStyle>
+			<LineStyle>
+				<color>ff2dc0fb</color>
+				<width>6</width>
+			</LineStyle>
+			<PolyStyle>
+				<color>40ffffff</color>
+			</PolyStyle>
+			<BalloonStyle>
+			</BalloonStyle>
+		</Style>
+	</gx:CascadingStyle>
+	<StyleMap id="__managed_style_01B244438E43A094C55B">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_01B244438E43A094C55B_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_01B244438E43A094C55B_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="__managed_style_07F7DD89F343A08C3F34">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="__managed_style_07BC07471E43A099834E">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_07BC07471E43A099834E_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_07BC07471E43A099834E_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="__managed_style_03473DF68943A08C3F36">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#__managed_style_03473DF68943A08C3F36_normal</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#__managed_style_03473DF68943A08C3F36_highlight</styleUrl>
+		</Pair>
+	</StyleMap>
+	<Folder id="48b52725_0">
+		<name>Nodos</name>
+		<open>1</open>
+		<styleUrl>#__managed_style_03473DF68943A08C3F36</styleUrl>
+		<Placemark id="48b52725_607CE0B8F9796E88">
+			<name>Nodo A</name>
+			<description><![CDATA[<div><b>nombre</b>: Nodo A<br></div><div><b>descripción</b>: Nodo Fijo - de pruebas urbana<br></div>]]></description>
+			<styleUrl>#__managed_style_01B244438E43A094C55B</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:bm9tYnJl">Nodo A</SimpleData>
+					<SimpleData name="str:ZGVzY3JpcGNpw7Nu">Nodo Fijo - de pruebas urbana</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<gx:Carousel>
+				<gx:Image kml:id="hosted_image_QUJrSkFaaE5odGQ3Q3RVZ0ZydmlYNzVLRUwzN0Jzb3kyTTFuZ3F0K1ZUQ3psSWNCQmFGbGd5dGZWMHRZVDdiRHRac3BrZ2t3UEJvbWpLQXllOWFkT3NBb1FnWUxRVFA1T2hkVy9vWldLdVhCS0tYVDc4dGNTbGRYS003VWV2cy9aLzdNZjJDdnhLK0FBU0N4Zzk0REtyNEtnS05aOUV4Ulp2UjJwK3pHL0JNeWlnL0lJcG90eXFNcVFzUzlUM01OemdrcTJXWDRHa1dvRlhUdUJHV0h1NGo1S0psT1pMN0lPRTAxRGptMGxMNGtqTElNSnFYTFE0djRZYVpxeitYb0VLWDJRVDg9">
+					<ex:extension>base64;IvkECvYECosCEogCQUJrSkFaaE5odGQ3Q3RVZ0ZydmlYNzVLRUwzN0Jzb3kyTTFuZ3F0K1ZUQ3psSWNCQmFGbGd5dGZWMHRZVDdiRHRac3BrZ2t3UEJvbWpLQXllOWFkT3NBb1FnWUxRVFA1T2hkVy9vWldLdVhCS0tYVDc4dGNTbGRYS003VWV2cy9aLzdNZjJDdnhLK0FBU0N4Zzk0REtyNEtnS05aOUV4Ulp2UjJwK3pHL0JNeWlnL0lJcG90eXFNcVFzUzlUM01OemdrcTJXWDRHa1dvRlhUdUJHV0h1NGo1S0psT1pMN0lPRTAxRGptMGxMNGtqTElNSnFYTFE0djRZYVpxeitYb0VLWDJRVDg9EuUCIuICaHR0cHM6Ly9lYXJ0aC51c2VyY29udGVudC5nb29nbGUuY29tL2hvc3RlZGltYWdlL2UvKi80QUJrSkFaaU83NHNheTFSeElWUFpuUXkwN0FvZlRNSXlNWnhUbU1Mbm5iZVZINmItY19JZGZwVmltSVg2Yk9oSzMweW1JNFNaUkJrUDdfemlwSWprZEcyb0EzTG9Qa05Ub052SXZlblBkc1premw2VURzWDUyaFcwVXJTaEFJZnZacUFmU2RDSWUxSEZNUmd6VDFhaDQtZjdReUprZWdITXYwdWZLSTZuRVBIUkdsRUNyM2hPN1lWTjBOQV80YTBVOVVRNFgwRFUtZnJ0bGg2NklwU2JkcjRmRmZsWDVDUHdTTnp1YUxXWFdWSDBJOW03R256STJHamtnM0FBcUY5WUNqMDR6VTB5SVBwclhUT0RJUVgwP2F1dGh1c2VyPTAmZmlmZT1ze3NpemV9</ex:extension>
+					<gx:imageUrl>https://earth.usercontent.google.com/hostedimage/e/*/4ABkJAZiO74say1RxIVPZnQy07AofTMIyMZxTmMLnnbeVH6b-c_IdfpVimIX6bOhK30ymI4SZRBkP7_zipIjkdG2oA3LoPkNToNvIvenPdsZkzl6UDsX52hW0UrShAIfvZqAfSdCIe1HFMRgzT1ah4-f7QyJkegHMv0ufKI6nEPHRGlECr3hO7YVN0NA_4a0U9UQ4X0DU-frtlh66IpSbdr4fFflX5CPwSNzuaLWXWVH0I9m7GnzI2Gjkg3AAqF9YCj04zU0yIPprXTODIQX0?authuser=0&amp;fife=s{size}</gx:imageUrl>
+				</gx:Image>
+			</gx:Carousel>
+			<Point>
+				<coordinates>-71.6769738,-35.4210736,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607CE309349C873A">
+			<name>Nodo C</name>
+			<description><![CDATA[<div><b>nombre</b>: Nodo C</div><div><b>descripción</b>: Laboratorio multiuso - nodo fijo en Facultad de Arquitectura y Construcción</div>]]></description>
+			<styleUrl>#__managed_style_1FF10045F943A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:bm9tYnJl">Nodo C</SimpleData>
+					<SimpleData name="str:ZGVzY3JpcGNpw7Nu">Laboratorio multiuso - nodo fijo en Facultad de Arquitectura y Construcción</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.6782407,-35.4202607,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607CE42B83DD98B7">
+			<name>Nodo D</name>
+			<description><![CDATA[<div><b>nombre</b>: Nodo D</div><div><b>descripción</b>: Nodo Fijo en Living Lab - Ciencias Sociales </div>]]></description>
+			<styleUrl>#__managed_style_1FF10045F943A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:bm9tYnJl">Nodo D</SimpleData>
+					<SimpleData name="str:ZGVzY3JpcGNpw7Nu">Nodo Fijo en Living Lab - Ciencias Sociales </SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.6772751,-35.4204601,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607CE4FC35BE7EF6">
+			<name>Nodo E</name>
+			<description><![CDATA[<div><b>nombre</b>: Nodo E</div><div><b>descripción</b>: Nodo Facultad de Ingenieria - InnovaLab</div>]]></description>
+			<styleUrl>#__managed_style_1FF10045F943A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:bm9tYnJl">Nodo E</SimpleData>
+					<SimpleData name="str:ZGVzY3JpcGNpw7Nu">Nodo Facultad de Ingenieria - InnovaLab</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.6767183,-35.4205562,0</coordinates>
+			</Point>
+		</Placemark>
+	</Folder>
+	<Folder id="48b52725_1">
+		<name>PRUEBAS TRL3 COBERTURA PUNTO FIJO-PUNTO MOVIL</name>
+		<open>1</open>
+		<styleUrl>#__managed_style_03473DF68943A08C3F36</styleUrl>
+		<Placemark id="48b52725_607E340424000003">
+			<name>Prueba 7</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 7</div><div><b>Latitud</b>: -35.419187</div><div><b>Longitud</b>: -71.681932</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 7</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.419187</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.681932</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.681932,-35.419187,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E340424000004">
+			<name>Prueba 8</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 8</div><div><b>Latitud</b>: -35.418603</div><div><b>Longitud</b>: -71.681909</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 8</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.418603</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.681909</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.681909,-35.418603,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E340424000005">
+			<name>Prueba 9</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 9</div><div><b>Latitud</b>: -35.417853</div><div><b>Longitud</b>: -71.681598</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 9</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.417853</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.681598</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.68159799999999,-35.417853,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E340424000006">
+			<name>Prueba 1</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 1</div><div><b>Latitud</b>: -35.420804</div><div><b>Longitud</b>: -71.678057</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 1</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.420804</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.678057</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.678057,-35.420804,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E340424000007">
+			<name>Prueba 2</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 2</div><div><b>Latitud</b>: -35.420593</div><div><b>Longitud</b>: -71.678631</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 2</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.420593</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.678631</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.678631,-35.420593,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E340424000008">
+			<name>Prueba 3</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 3</div><div><b>Latitud</b>: -35.420334</div><div><b>Longitud</b>: -71.679096</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 3</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.420334</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.679096</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.679096,-35.420334,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E340424000009">
+			<name>Prueba 4</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 4</div><div><b>Latitud</b>: -35.420253</div><div><b>Longitud</b>: -71.679209</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 4</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.420253</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.679209</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.679209,-35.420253,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E34042400000A">
+			<name>Prueba 5</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 5</div><div><b>Latitud</b>: -35.419982</div><div><b>Longitud</b>: -71.679697</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 5</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.419982</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.679697</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.679697,-35.419982,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="48b52725_607E34042400000B">
+			<name>Prueba 6</name>
+			<description><![CDATA[<div><b>N de pruebas</b>: Prueba 6</div><div><b>Latitud</b>: -35.419943</div><div><b>Longitud</b>: -71.68134</div>]]></description>
+			<styleUrl>#__managed_style_07F7DD89F343A08C3F34</styleUrl>
+			<ExtendedData>
+				<SchemaData schemaUrl="#__managed_schema">
+					<SimpleData name="str:TiBkZSBwcnVlYmFz">Prueba 6</SimpleData>
+					<SimpleData name="str:TGF0aXR1ZA==">-35.419943</SimpleData>
+					<SimpleData name="str:TG9uZ2l0dWQ=">-71.68134</SimpleData>
+				</SchemaData>
+			</ExtendedData>
+			<Point>
+				<coordinates>-71.68134000000001,-35.419943,0</coordinates>
+			</Point>
+		</Placemark>
+		<Placemark id="036AF3B5B543A097FEB4">
+			<ex:extension>base64;GhFKDwoNCAESCQnVDx3FU5pVQA</ex:extension>
+			<name>Cobertura 0 Alerta Mesh- en Campus Alameda-Autónoma (Lab Arquitectura, CCSS, ING. CIVIl</name>
+			<LookAt>
+				<longitude>-71.67919823084554</longitude>
+				<latitude>-35.42003700666189</latitude>
+				<altitude>92.45030393053233</altitude>
+				<heading>0</heading>
+				<tilt>0</tilt>
+				<gx:fovy>30.00024265614487</gx:fovy>
+				<range>889.7378830965317</range>
+				<altitudeMode>absolute</altitudeMode>
+			</LookAt>
+			<styleUrl>#__managed_style_021F53200843A099F8EC</styleUrl>
+			<Polygon>
+				<outerBoundaryIs>
+					<LinearRing>
+						<coordinates>
+							-71.67789440473396,-35.41978139204423,0 -71.67797977721921,-35.41981242002803,0 -71.67806100662341,-35.41985011783078,0 -71.678137310663,-35.41989412240202,0 -71.67820795448837,-35.41994400995368,0 -71.67827225776085,-35.41999930004135,0 -71.67832960120478,-35.42005946019129,0 -71.67837943257145,-35.42012391102834,0 -71.67842127195755,-35.42019203185572,0 -71.67845471642693,-35.42026316663263,0 -71.67847944389106,-35.42033663029227,0 -71.67849521621096,-35.42041171533944,0 -71.67850188149055,-35.4204876986641,0 -71.67849937553953,-35.42056384850528,0 -71.67848772249161,-35.4206394314984,0 -71.67846703457201,-35.4207137197379,0 -71.67843751101668,-35.42078599778745,0 -71.67839943615361,-35.42085556956989,0 -71.67835317666454,-35.42092176507095,0 -71.67829917805365,-35.42098394679175,0 -71.67823796035708,-35.42104151588834,0 -71.6781701131347,-35.42109391793884,0 -71.67809628979236,-35.42114064828286,0 -71.67801720128919,-35.42118125688165,0 -71.67793360929075,-35.42121535265218,0 -71.67784631883362,-35.42124260723357,0 -71.67775617057266,-35.4212627581493,0 -71.6776640326849,-35.42127561133501,0 -71.67757079250856,-35.42128104300753,0 -71.67747734799751,-35.42127900085685,0 -71.67738459907348,-35.42126950455002,0 -71.6772934389593,-35.42125264554166,0 -71.67720474557669,-35.42122858619324,0 -71.67711937309144,-35.42119755820944,0 -71.67703814368724,-35.42115986040668,0 -71.67696183964765,-35.42111585583545,0 -71.67689119582228,-35.42106596828378,0 -71.6768268925498,-35.42101067819611,0 -71.67676954910587,-35.42095051804618,0 -71.6767197177392,-35.42088606720912,0 -71.6766778783531,-35.42081794638175,0 -71.67664443388372,-35.42074681160484,0 -71.67661970641959,-35.4206733479452,0 -71.67660393409969,-35.42059826289803,0 -71.6765972688201,-35.42052227957337,0 -71.67659977477112,-35.42044612973218,0 -71.67661142781904,-35.42037054673906,0 -71.67663211573864,-35.42029625849956,0 -71.67666163929397,-35.42022398045002,0 -71.67669971415704,-35.42015440866757,0 -71.67674597364611,-35.42008821316652,0 -71.676799972257,-35.42002603144572,0 -71.67686118995357,-35.41996846234913,0 -71.67692903717595,-35.41991606029863,0 -71.67700286051829,-35.41986932995461,0 -71.67708194902146,-35.41982872135582,0 -71.6771655410199,-35.41979462558528,0 -71.67725283147703,-35.41976737100389,0 -71.67734297973799,-35.41974722008817,0 -71.67743511762575,-35.41973436690245,0 -71.67752835780209,-35.41972893522994,0 -71.67762180231314,-35.41973097738062,0 -71.67771455123717,-35.41974047368745,0 -71.67780571135135,-35.4197573326958,0 -71.67789440473396,-35.41978139204423,0 
+						</coordinates>
+					</LinearRing>
+				</outerBoundaryIs>
+			</Polygon>
+		</Placemark>
+	</Folder>
+	<Placemark id="057713741343A08CF0FC">
+		<name>Cobertura 1</name>
+		<LookAt>
+			<longitude>-71.67797616512168</longitude>
+			<latitude>-35.4197910561015</latitude>
+			<altitude>91.06911939080641</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1002.788849023345</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0ACA89C9E843A0925114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67702943888564,-35.42098360245653,0 -71.67806903694643,-35.42079763742984,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0267A11F9543A08D4620">
+		<name>Cobertura 2</name>
+		<LookAt>
+			<longitude>-71.67670149646517</longitude>
+			<latitude>-35.42046170121978</latitude>
+			<altitude>90.37709252458797</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1003.480746719433</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_0BC33B640443A09436F6</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67697994997272,-35.4209836072481,0 -71.67865362861359,-35.42060561765874,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0205DD9BF043A08DE8F4">
+		<name>Cobertura 3</name>
+		<LookAt>
+			<longitude>-71.67696928358072</longitude>
+			<latitude>-35.42057880164631</latitude>
+			<altitude>91.16423655644404</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1002.693635445176</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.6769383431853,-35.42097465160656,0 -71.67908008981242,-35.42034926258034,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0248648C8043A08E426F">
+		<name>Cobertura 4</name>
+		<LookAt>
+			<longitude>-71.67930905738631</longitude>
+			<latitude>-35.41944506573822</latitude>
+			<altitude>93.76799869364559</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1000.090049353894</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67698855954343,-35.42099567076618,0 -71.67919155102057,-35.42026405101318,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="064148DBE343A08E7F54">
+		<name>Cobertura 5</name>
+		<LookAt>
+			<longitude>-71.67930905738631</longitude>
+			<latitude>-35.41944506573822</latitude>
+			<altitude>93.76799869364559</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1000.090049353894</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67698861951072,-35.42098050395317,0 -71.67968483454483,-35.41999979376973,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0AB6D7961443A08EA924">
+		<name>Cobertura 6</name>
+		<LookAt>
+			<longitude>-71.67930905738631</longitude>
+			<latitude>-35.41944506573822</latitude>
+			<altitude>93.76799869364559</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1000.090049353894</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67700737857936,-35.42093499554832,0 -71.68131263840863,-35.41993040054817,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0845C07EAE43A08F1C0C">
+		<name>Cobertura 7</name>
+		<LookAt>
+			<longitude>-71.67930905738631</longitude>
+			<latitude>-35.41944506573822</latitude>
+			<altitude>93.76799869364559</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1000.090049353894</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67695147775635,-35.42097547019067,0 -71.68194457126189,-35.41917593724144,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0C2645267F43A08F5629">
+		<name>Cobertura 8</name>
+		<LookAt>
+			<longitude>-71.67930905738631</longitude>
+			<latitude>-35.41944506573822</latitude>
+			<altitude>93.76799869364559</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1000.090049353894</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67693259055991,-35.42101098065462,0 -71.68188051363823,-35.41862952927115,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0EFCEA849043A09B479E">
+		<name>Cobertura 9</name>
+		<LookAt>
+			<longitude>-71.67849270590814</longitude>
+			<latitude>-35.41821094079049</latitude>
+			<altitude>88.55944041028863</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>1269.843095764954</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07137E675D43A08CF114</styleUrl>
+		<LineString>
+			<coordinates>
+				-71.67698340148178,-35.4210504225779,0 -71.6815803001785,-35.41787561766827,0 
+			</coordinates>
+		</LineString>
+	</Placemark>
+	<Placemark id="0A0E83D83843A09968C3">
+		<ex:extension>base64;GgZKBAoCCAI</ex:extension>
+		<name>Comunicación base</name>
+		<LookAt>
+			<longitude>-71.67965395721426</longitude>
+			<latitude>-35.41962535847528</latitude>
+			<altitude>96.24444020872231</altitude>
+			<heading>0</heading>
+			<tilt>0</tilt>
+			<gx:fovy>30.00024265614487</gx:fovy>
+			<range>885.9437100813375</range>
+			<altitudeMode>absolute</altitudeMode>
+		</LookAt>
+		<styleUrl>#__managed_style_07BC07471E43A099834E</styleUrl>
+		<Polygon>
+			<outerBoundaryIs>
+				<LinearRing>
+					<coordinates>
+						-71.67830327910328,-35.42010634821067,0 -71.67830327910328,-35.42068472538038,0 -71.67664716485189,-35.42068472538038,0 -71.67664716485189,-35.42010634821067,0 -71.67830327910328,-35.42010634821067,0 
+					</coordinates>
+				</LinearRing>
+			</outerBoundaryIs>
+		</Polygon>
+	</Placemark>
+	<Placemark id="0865E1F8F543A09E6D60">
+		<name>Diapositiva sin título</name>
+		<styleUrl>#__managed_style_01D93413C643A09E6D7C</styleUrl>
+	</Placemark>
+</Document>
+</kml>

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1797106421276,
+      "tag": "0000_grey_ultimates",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797106580171,
+      "tag": "0001_workable_smiling_tiger",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797113761319,
+      "tag": "0002_dizzy_moon_knight",
+      "breakpoints": true
+    }
+  ]
+}

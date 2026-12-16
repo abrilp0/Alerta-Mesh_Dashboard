@@ -1,0 +1,311 @@
+/* Simulador territorial de malla */
+.simulator-shell {
+  display: grid;
+  gap: 16px;
+}
+.simulator-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in oklch, var(--accent-live) 32%, transparent);
+  background: color-mix(in oklch, var(--accent-live) 5%, var(--surface-panel));
+  color: var(--text-secondary);
+}
+.simulator-notice > svg {
+  flex: 0 0 auto;
+  color: var(--accent-live);
+  margin-top: 2px;
+}
+.simulator-notice p {
+  margin: 0;
+  font-size: 13px;
+}
+.simulator-notice strong {
+  color: var(--text-primary);
+}
+.simulator-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 16px;
+  align-items: start;
+}
+.simulator-map-panel,
+.simulator-sidebar {
+  border: 1px solid var(--panel-border);
+  background: var(--surface-panel);
+}
+.simulator-map-panel {
+  min-width: 0;
+}
+.simulator-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.simulator-toolbar button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.simulator-toolbar button:hover,
+.simulator-toolbar button.active {
+  border-color: var(--surface-line);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+.simulator-toolbar button.active {
+  border-color: color-mix(in oklch, var(--accent-brand) 60%, transparent);
+  color: var(--accent-brand);
+}
+.simulator-map {
+  position: relative;
+  height: clamp(480px, 62vh, 720px);
+  background: var(--ink-950);
+}
+.simulator-map-canvas {
+  width: 100%;
+  height: 100%;
+  background: var(--ink-950);
+}
+.simulator-tool-add .simulator-map-canvas {
+  cursor: crosshair;
+}
+.simulator-tool-move .simulator-map-canvas {
+  cursor: grab;
+}
+.simulator-tool-move .simulator-map-canvas:active {
+  cursor: grabbing;
+}
+.simulator-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklch, var(--ink-950) 82%, transparent);
+  color: var(--accent-live);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.simulator-map-help {
+  padding: 11px 14px;
+  border-top: 1px solid var(--panel-border);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.simulation-marker-wrap {
+  background: transparent;
+  border: 0;
+}
+.simulation-marker {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-live);
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--ink-950) 82%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in oklch, var(--accent-live) 10%, transparent);
+}
+.simulation-marker i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-live);
+}
+.simulation-marker--base {
+  border-radius: 5px;
+  border-color: var(--semantic-ok);
+}
+.simulation-marker--base i {
+  background: var(--semantic-ok);
+}
+.simulation-marker--point {
+  border-color: var(--semantic-warning);
+}
+.simulation-marker--point i {
+  background: var(--semantic-warning);
+}
+.simulation-marker--mobile {
+  border-style: dashed;
+}
+.simulation-marker.is-selected {
+  border-color: var(--accent-brand);
+  box-shadow: 0 0 0 6px
+    color-mix(in oklch, var(--accent-brand) 18%, transparent);
+}
+.simulation-marker.is-selected i {
+  background: var(--accent-brand);
+}
+.simulator-sidebar {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+.simulator-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--panel-border);
+}
+.simulator-stats > div {
+  padding: 12px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.simulator-stats > div:nth-child(odd) {
+  border-right: 1px solid var(--panel-border);
+}
+.simulator-stats > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.simulator-stats span,
+.simulator-editor > span {
+  display: block;
+  color: var(--text-tertiary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+.simulator-stats strong {
+  display: block;
+  margin-top: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 24px;
+}
+.simulator-visibility {
+  display: grid;
+  gap: 10px;
+}
+.simulator-visibility label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.simulator-visibility input {
+  accent-color: var(--accent-brand);
+}
+.simulator-editor {
+  display: grid;
+  gap: 12px;
+  padding-top: 15px;
+  border-top: 1px solid var(--panel-border);
+}
+.simulator-editor label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.simulator-editor input:not([type="range"]),
+.simulator-editor select {
+  width: 100%;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid var(--surface-line);
+  background: var(--ink-950);
+  color: var(--text-primary);
+}
+.simulator-editor input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-brand);
+}
+.simulator-node-metrics {
+  margin: 16px 0;
+  border-top: 1px solid var(--surface-line);
+}
+.simulator-node-metrics > div {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-line);
+}
+.simulator-node-metrics span,
+.simulator-node-metrics small {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 8px;
+}
+.simulator-node-metrics span {
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: 0.07em;
+}
+.simulator-node-metrics strong {
+  display: block;
+  margin: 5px 0 3px;
+  color: var(--accent-live);
+  font: 14px "JetBrains Mono", monospace;
+}
+.simulator-import-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.simulator-coordinates,
+.simulator-empty,
+.simulator-privacy {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.simulator-coordinates {
+  font-family: "JetBrains Mono", monospace;
+}
+.simulator-editor .danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.simulator-actions {
+  display: grid;
+  gap: 8px;
+}
+.simulator-actions .button-primary,
+.simulator-actions .button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .simulator-layout {
+    grid-template-columns: 1fr;
+  }
+  .simulator-sidebar {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .simulator-editor,
+  .simulator-actions,
+  .simulator-sidebar > .form-error {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .simulator-map {
+    height: 500px;
+  }
+  .simulator-toolbar button {
+    flex: 1 1 calc(50% - 6px);
+    padding-inline: 8px;
+  }
+  .simulator-sidebar {
+    grid-template-columns: 1fr;
+    padding: 13px;
+  }
+  .simulator-sidebar > * {
+    grid-column: 1;
+  }
+}
