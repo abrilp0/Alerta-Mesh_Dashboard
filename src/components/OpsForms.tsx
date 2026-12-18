@@ -3,6 +3,11 @@ import { UploadCloud } from "lucide-react";
 import { trpc } from "@/providers/trpc";
 import { Field, Modal } from "./OpsUI";
 import { formatBytes } from "@/lib/format";
+import { upload as uploadToBlob } from "@vercel/blob/client";
+
+// En Vercel (VITE_RELEASE_UPLOAD=blob) el archivo va del navegador a Vercel Blob,
+// porque las funciones no reciben más de 4,5 MB. En otras instalaciones se envía al servidor.
+const directUpload = import.meta.env.VITE_RELEASE_UPLOAD === "blob";
 
 export function NewIncidentModal({
   open,
@@ -293,6 +298,60 @@ export function NodeModal({
 
 type UploadResult = { version: string; sha256: string };
 
+async function postJson(url: string, body: unknown) {
+  const response = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+  let payload: Record<string, unknown> = {};
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error(`El servidor devolvió una respuesta no válida (HTTP ${response.status}).`);
+  }
+  if (!response.ok)
+    throw new Error(typeof payload.error === "string" ? payload.error : `Error HTTP ${response.status}.`);
+  return payload;
+}
+
+async function uploadReleaseDirect(
+  form: FormData,
+  file: File,
+  onProgress: (value: number) => void,
+  onProcessing: () => void
+): Promise<UploadResult> {
+  const meta: Record<string, string | number> = {};
+  form.forEach((value, key) => {
+    if (typeof value === "string") meta[key] = value;
+  });
+  meta.fileName = file.name;
+  meta.size = file.size;
+  const type = meta.artifactType === "firmware" ? "firmware" : "apk";
+  // Revisa los datos antes de transferir el archivo, para avisar errores con su mensaje real
+  await postJson("/api/releases-blob/check", meta);
+  const safeName = file.name.replace(/[^\w.()-]+/g, "_").slice(-180);
+  let blob;
+  try {
+    blob = await uploadToBlob(`${type}/${safeName}`, file, {
+      access: "public",
+      handleUploadUrl: "/api/releases-blob",
+      clientPayload: JSON.stringify(meta),
+      contentType: type === "apk" ? "application/vnd.android.package-archive" : "application/octet-stream",
+      multipart: file.size > 8 * 1024 * 1024,
+      onUploadProgress: ({ percentage }) => onProgress(Math.min(100, Math.round(percentage))),
+    });
+  } catch (cause) {
+    throw new Error(
+      `No se pudo transferir el archivo: ${cause instanceof Error ? cause.message : "error de red"}. Revisa la conexión e inténtalo de nuevo.`
+    );
+  }
+  onProcessing();
+  const result = await postJson("/api/releases-blob/finalize", { ...meta, url: blob.url });
+  return { version: String(result.version), sha256: String(result.sha256) };
+}
+
 async function waitForReleaseUpload(jobId: string): Promise<UploadResult> {
   const deadline = Date.now() + 5 * 60 * 1000;
   while (Date.now() < deadline) {
@@ -360,59 +419,63 @@ export function UploadReleaseModal({
     setPhase("upload");
     setProgress(0);
     try {
-      const jobId = await new Promise<string>((resolve, reject) => {
-        const request = new XMLHttpRequest();
-        request.open("POST", "/api/releases-upload");
-        request.withCredentials = true;
-        request.timeout = 120_000;
-        request.upload.onprogress = progressEvent => {
-          if (progressEvent.lengthComputable)
-            setProgress(
-              Math.min(
-                100,
-                Math.round((progressEvent.loaded / progressEvent.total) * 100)
-              )
-            );
-        };
-        request.onerror = () =>
-          reject(
-            new Error(
-              "Se interrumpió la conexión durante la carga. Revisa la red y el historial antes de reintentar."
-            )
-          );
-        request.ontimeout = () =>
-          reject(
-            new Error(
-              "La transferencia superó el tiempo máximo de espera. Revisa el historial antes de reintentar."
-            )
-          );
-        request.onload = () => {
-          let payload: { error?: string; jobId?: string };
-          try {
-            payload = JSON.parse(request.responseText);
-          } catch {
+      const result = directUpload
+        ? await uploadReleaseDirect(form, file, setProgress, () => setPhase("processing"))
+        : await (async () => {
+        const jobId = await new Promise<string>((resolve, reject) => {
+          const request = new XMLHttpRequest();
+          request.open("POST", "/api/releases-upload");
+          request.withCredentials = true;
+          request.timeout = 120_000;
+          request.upload.onprogress = progressEvent => {
+            if (progressEvent.lengthComputable)
+              setProgress(
+                Math.min(
+                  100,
+                  Math.round((progressEvent.loaded / progressEvent.total) * 100)
+                )
+              );
+          };
+          request.onerror = () =>
             reject(
               new Error(
-                `El servidor no confirmó la recepción de la carga (HTTP ${request.status}). Revisa el historial antes de reintentar.`
+                "Se interrumpió la conexión durante la carga. Revisa la red y el historial antes de reintentar."
               )
             );
-            return;
-          }
-          if (request.status !== 202 || !payload.jobId) {
+          request.ontimeout = () =>
             reject(
               new Error(
-                payload.error ||
-                  `No fue posible iniciar el almacenamiento de ${artifactLabel}.`
+                "La transferencia superó el tiempo máximo de espera. Revisa el historial antes de reintentar."
               )
             );
-            return;
-          }
-          resolve(payload.jobId);
-        };
-        request.send(form);
-      });
-      setPhase("processing");
-      const result = await waitForReleaseUpload(jobId);
+          request.onload = () => {
+            let payload: { error?: string; jobId?: string };
+            try {
+              payload = JSON.parse(request.responseText);
+            } catch {
+              reject(
+                new Error(
+                  `El servidor no confirmó la recepción de la carga (HTTP ${request.status}). Revisa el historial antes de reintentar.`
+                )
+              );
+              return;
+            }
+            if (request.status !== 202 || !payload.jobId) {
+              reject(
+                new Error(
+                  payload.error ||
+                    `No fue posible iniciar el almacenamiento de ${artifactLabel}.`
+                )
+              );
+              return;
+            }
+            resolve(payload.jobId);
+          };
+          request.send(form);
+        });
+        setPhase("processing");
+        return waitForReleaseUpload(jobId);
+          })();
       setProgress(100);
       await Promise.all([
         utils.releases.listAll.invalidate(),

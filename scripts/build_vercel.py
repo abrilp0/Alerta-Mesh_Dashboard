@@ -12,9 +12,10 @@ Publica:
     /api/mesh      entrada para la Raspberry, con credencial creada desde la consola
     /demo          dashboard de la central con datos ficticios (frontend/)
     /app           página de descarga para celular
-    /descarga/apk  el .apk más reciente de data/app/ (solo con --apk)
+    /descarga/apk  el último APK publicado desde la consola; si no hay, el de data/app/ (con --apk)
 
-La API usa la base TiDB conectada al proyecto en Vercel (variables TIDB_*) y la variable APP_SECRET.
+La API usa la base TiDB conectada al proyecto en Vercel (variables TIDB_*), la variable APP_SECRET
+y el almacenamiento Vercel Blob "alertamesh-archivos" (BLOB_READ_WRITE_TOKEN) para APK y firmware.
 Se entra solo con correo y contraseña; los administradores se crean con scripts/crear_admin.py.
 """
 import glob
@@ -45,7 +46,11 @@ VERCEL = {
     "rewrites": [
         {"source": "/api/tiles/street/:z/:x/:y.png", "destination": ESRI + "/World_Street_Map/MapServer/tile/:z/:y/:x"},
         {"source": "/api/tiles/sat/:z/:x/:y.png", "destination": ESRI + "/World_Imagery/MapServer/tile/:z/:y/:x"},
-        {"source": "/api/app-info", "destination": "/app-info.json"},
+        {"source": "/api/app-info", "destination": "/api"},
+        {"source": "/descarga/apk", "destination": "/api"},
+        {"source": "/api/releases-blob", "destination": "/api"},
+        {"source": "/api/releases-blob/:path*", "destination": "/api"},
+        {"source": "/api/releases-download/:path*", "destination": "/api"},
         {"source": "/api/trpc/:path*", "destination": "/api"},
         {"source": "/api/mesh/:path*", "destination": "/api"},
         {"source": "/api/log", "destination": "/api"},
@@ -111,7 +116,9 @@ def add_portal(apk):
         subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=WORK, check=True)
         with open(stamp, "w", encoding="utf-8") as f:
             f.write(lock)
-    subprocess.run([npm, "exec", "--", "vite", "build"], cwd=WORK, check=True)
+    # La consola sube APK y firmware directo a Vercel Blob (ver src/components/OpsForms.tsx)
+    subprocess.run([npm, "exec", "--", "vite", "build"], cwd=WORK, check=True,
+                   env=dict(os.environ, VITE_RELEASE_UPLOAD="blob"))
 
     shutil.copytree(os.path.join(WORK, "dist", "public"), OUT, dirs_exist_ok=True)
 
@@ -181,8 +188,7 @@ def main():
     apk = add_apk() if "--apk" in sys.argv[1:] else None
     config = dict(VERCEL)
     if apk:
-        config["rewrites"] = VERCEL["rewrites"] + [{"source": "/descarga/apk", "destination": "/descarga/AlertaMesh.apk"}]
-        config["headers"] = VERCEL["headers"] + [{"source": "/descarga/(.*)", "headers": [
+        config["headers"] = VERCEL["headers"] + [{"source": "/descarga/AlertaMesh.apk", "headers": [
             {"key": "Content-Type", "value": "application/vnd.android.package-archive"},
             {"key": "Content-Disposition", "value": 'attachment; filename="AlertaMesh.apk"'},
         ]}]
@@ -193,6 +199,8 @@ def main():
     write("app-info.json", json.dumps({"version": "", "apk": apk, "zip": None}))
     add_portal(apk)
     write("vercel.json", json.dumps(config, indent=2))
+    # La CLI de Vercel puede dejar aquí un .env.local con claves: nunca debe publicarse
+    write(".vercelignore", ".env*\n")
     print(f"Sitio generado en {OUT}")
 
 

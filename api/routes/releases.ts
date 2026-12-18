@@ -66,7 +66,7 @@ function hasValidZipContainer(bytes: Uint8Array) {
   return false;
 }
 
-function hasValidApkContainer(bytes: Uint8Array) {
+export function hasValidApkContainer(bytes: Uint8Array) {
   const buffer = Buffer.from(bytes);
   return (
     hasValidZipContainer(bytes) &&
@@ -75,7 +75,7 @@ function hasValidApkContainer(bytes: Uint8Array) {
   );
 }
 
-function firmwareValidationError(bytes: Uint8Array, extension: string) {
+export function firmwareValidationError(bytes: Uint8Array, extension: string) {
   if (extension === ".zip" && !hasValidZipContainer(bytes))
     return "El paquete de firmware no contiene una estructura ZIP completa.";
   if (extension === ".uf2") {
